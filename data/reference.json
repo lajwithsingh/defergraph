@@ -1,0 +1,127 @@
+{
+  "$comment": "Shared reference data. Repair-category intervals follow the standard FAA MMEL preamble definitions (calendar days, excluding the day of discovery). Category A intervals are set per item.",
+  "repairCategories": [
+    {
+      "id": "A",
+      "intervalDays": 0,
+      "description": "Repair within the interval stated in the item's remarks."
+    },
+    {
+      "id": "B",
+      "intervalDays": 3,
+      "description": "Repair within 3 consecutive calendar days, excluding the day of discovery."
+    },
+    {
+      "id": "C",
+      "intervalDays": 10,
+      "description": "Repair within 10 consecutive calendar days, excluding the day of discovery."
+    },
+    {
+      "id": "D",
+      "intervalDays": 120,
+      "description": "Repair within 120 consecutive calendar days, excluding the day of discovery."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "ETOPS",
+      "name": "Extended operations (ETOPS) at any diversion time"
+    },
+    {
+      "id": "ETOPS_BEYOND_120",
+      "name": "ETOPS with a diversion time beyond 120 minutes"
+    },
+    {
+      "id": "RVSM",
+      "name": "Reduced vertical separation minimum airspace (FL290-FL410)"
+    },
+    {
+      "id": "CAT_IIIA",
+      "name": "Category IIIA precision approach and autoland"
+    },
+    {
+      "id": "KNOWN_ICING",
+      "name": "Flight into known or forecast icing conditions"
+    }
+  ],
+  "ataChapters": [
+    {
+      "id": "21",
+      "title": "Air Conditioning and Pressurization"
+    },
+    {
+      "id": "22",
+      "title": "Auto Flight"
+    },
+    {
+      "id": "24",
+      "title": "Electrical Power"
+    },
+    {
+      "id": "25",
+      "title": "Equipment and Furnishings"
+    },
+    {
+      "id": "28",
+      "title": "Fuel"
+    },
+    {
+      "id": "29",
+      "title": "Hydraulic Power"
+    },
+    {
+      "id": "30",
+      "title": "Ice and Rain Protection"
+    },
+    {
+      "id": "32",
+      "title": "Landing Gear"
+    },
+    {
+      "id": "34",
+      "title": "Navigation"
+    },
+    {
+      "id": "36",
+      "title": "Pneumatic"
+    },
+    {
+      "id": "38",
+      "title": "Water and Waste"
+    },
+    {
+      "id": "49",
+      "title": "Airborne Auxiliary Power"
+    },
+    {
+      "id": "78",
+      "title": "Exhaust (Thrust Reversers)"
+    }
+  ],
+  "sources": [
+    {
+      "id": "FAA-MMEL-B737",
+      "title": "Master Minimum Equipment List, Boeing B-737, Revision 63 (draft for FAA review, 02/10/2026)",
+      "publisher": "The Boeing Company for the Federal Aviation Administration",
+      "url": "https://www.boeing.com/content/dam/boeing/boeingdotcom/commercial/mmel/B737_MMEL_Rev_63_Draft_02_10_2026.pdf",
+      "revision": "63 draft",
+      "note": "Draft MMEL, not a signed FAA-approved revision. Downloaded and extracted by npm run mmel; not redistributed."
+    },
+    {
+      "id": "FAA-MMEL-A320",
+      "title": "FAA Master Minimum Equipment List, Airbus A-318/A-319/A-320/A-321, Revision 31 draft",
+      "publisher": "Federal Aviation Administration",
+      "url": "https://www.faa.gov/aircraft/draft_docs/mmel/MMEL_A-320_Rev_31_Draft.pdf",
+      "revision": "31 draft (pages stamped Revision 30, 03/03/2023)",
+      "note": "Draft MMEL, not a signed FAA-approved revision. Downloaded and extracted by npm run mmel; not redistributed."
+    },
+    {
+      "id": "DG-SYSTEM-MODEL",
+      "title": "DeferGraph system-architecture model",
+      "publisher": "DeferGraph project",
+      "url": null,
+      "revision": "1",
+      "note": "Simplified functional dependency model built from public system descriptions. Not an approved maintenance document."
+    }
+  ]
+}

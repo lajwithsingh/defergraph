@@ -1,0 +1,64 @@
+{
+  "$comment": "Fictional demo fleet operated by the fictional airline 'DG'. Registrations, flight numbers, people and events are invented and do not describe real aircraft or operations.",
+  "aircraft": [
+    { "id": "DG-B738-01", "typeId": "B737NG", "model": "737-800", "certifiedFor": ["ETOPS", "ETOPS_BEYOND_120", "RVSM", "CAT_IIIA", "KNOWN_ICING"] },
+    { "id": "DG-B738-02", "typeId": "B737NG", "model": "737-800", "certifiedFor": ["RVSM", "KNOWN_ICING"] },
+    { "id": "DG-A320-01", "typeId": "A320CEO", "model": "A320-200", "certifiedFor": ["ETOPS", "RVSM", "CAT_IIIA", "KNOWN_ICING"] },
+    { "id": "DG-A320-02", "typeId": "A320CEO", "model": "A320-200", "certifiedFor": ["RVSM", "CAT_IIIA", "KNOWN_ICING"] }
+  ],
+  "flights": [
+    { "id": "DG100-20261126", "number": "DG100", "aircraftId": "DG-B738-01", "from": "KSEA", "to": "KSFO", "date": "2026-11-26", "status": "COMPLETED", "plannedCapabilities": ["RVSM"] },
+    { "id": "DG104-20261129", "number": "DG104", "aircraftId": "DG-B738-01", "from": "KLAX", "to": "KSFO", "date": "2026-11-29", "status": "COMPLETED", "plannedCapabilities": ["RVSM"] },
+    { "id": "DG101-20261130", "number": "DG101", "aircraftId": "DG-B738-01", "from": "KSFO", "to": "PHNL", "date": "2026-11-30", "status": "PLANNED", "plannedCapabilities": ["ETOPS", "ETOPS_BEYOND_120", "RVSM"] },
+    { "id": "DG102-20261130", "number": "DG102", "aircraftId": "DG-B738-01", "from": "KSFO", "to": "KLAX", "date": "2026-11-30", "status": "PLANNED", "plannedCapabilities": ["RVSM"] },
+    { "id": "DG201-20261129", "number": "DG201", "aircraftId": "DG-B738-02", "from": "KDEN", "to": "KORD", "date": "2026-11-29", "status": "PLANNED", "plannedCapabilities": ["RVSM", "KNOWN_ICING"] },
+    { "id": "DG310-20261127", "number": "DG310", "aircraftId": "DG-A320-01", "from": "LFPG", "to": "EGLL", "date": "2026-11-27", "status": "COMPLETED", "plannedCapabilities": ["RVSM"] },
+    { "id": "DG311-20261129", "number": "DG311", "aircraftId": "DG-A320-01", "from": "EGLL", "to": "LEMD", "date": "2026-11-29", "status": "PLANNED", "plannedCapabilities": ["RVSM", "CAT_IIIA"] },
+    { "id": "DG402-20261129", "number": "DG402", "aircraftId": "DG-A320-02", "from": "EDDF", "to": "LIRF", "date": "2026-11-29", "status": "PLANNED", "plannedCapabilities": ["RVSM"] }
+  ],
+  "techLog": [
+    {
+      "id": "TL-0001", "aircraftId": "DG-B738-01", "flightId": "DG100-20261126", "reportedAt": "2026-11-26T17:40:00Z",
+      "reportedBy": "Captain", "systems": ["APU"], "resultedIn": "DEF-0001",
+      "text": "APU auto shutdown during start attempt on stand at KSFO. APU FAULT light illuminated. Second start attempt gave the same result."
+    },
+    {
+      "id": "TL-0002", "aircraftId": "DG-B738-01", "reportedAt": "2026-11-20T06:15:00Z",
+      "reportedBy": "Line mechanic", "systems": ["FUEL-CTR-R"], "resultedIn": "DEF-0002",
+      "text": "Center tank right boost pump LOW PRESSURE light stays on with the pump selected on. Pump deactivated, tank verified empty."
+    },
+    {
+      "id": "TL-0003", "aircraftId": "DG-B738-01", "flightId": "DG104-20261129", "reportedAt": "2026-11-29T21:05:00Z",
+      "reportedBy": "Captain", "systems": ["IDG-1"],
+      "text": "GEN 1 DRIVE light illuminated shortly after engine start and stayed on. IDG 1 oil temperature indicating high. Engineering asked to assess before next departure."
+    },
+    {
+      "id": "TL-0004", "aircraftId": "DG-A320-01", "flightId": "DG310-20261127", "reportedAt": "2026-11-27T14:22:00Z",
+      "reportedBy": "Captain", "systems": ["REV-2"], "resultedIn": "DEF-0003",
+      "text": "ENG 2 REVERSER UNLOCKED caution on ECAM during taxi in after landing at EGLL. Caution cleared after shutdown and reappeared on the next power-up."
+    },
+    {
+      "id": "TL-0005", "aircraftId": "DG-A320-02", "reportedAt": "2026-11-15T09:30:00Z",
+      "reportedBy": "Line mechanic", "systems": ["AP-2"], "resultedIn": "DEF-0004",
+      "text": "AP 2 will not engage. FMGC 2 fault recorded in the maintenance system. Replacement FMGC ordered."
+    }
+  ],
+  "deferrals": [
+    {
+      "id": "DEF-0001", "aircraftId": "DG-B738-01", "melAta": "49-01", "unit": "APU",
+      "discoveredOn": "2026-11-26", "squawk": "APU auto shutdown on start attempt, APU FAULT light.", "status": "OPEN"
+    },
+    {
+      "id": "DEF-0002", "aircraftId": "DG-B738-01", "melAta": "28-02", "unit": "FUEL-CTR-R",
+      "discoveredOn": "2026-11-20", "squawk": "Center tank right pump LOW PRESSURE light stays on.", "status": "OPEN"
+    },
+    {
+      "id": "DEF-0003", "aircraftId": "DG-A320-01", "melAta": "78-30-01", "unit": "REV-2",
+      "discoveredOn": "2026-11-27", "squawk": "REV 2 unlocked caution after landing.", "status": "OPEN"
+    },
+    {
+      "id": "DEF-0004", "aircraftId": "DG-A320-02", "melAta": "22-10-01", "unit": "AP-2",
+      "discoveredOn": "2026-11-15", "squawk": "AP 2 will not engage, FMGC 2 fault.", "status": "OPEN"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "defergraph",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline MEL deferral cascade graph for Boeing 737NG and Airbus A320ceo, built on Relate by Neo4j.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "mmel": "tsx tools/fetch-mmel.ts",
+    "build:graph": "tsx src/cli/build-graph.ts",
+    "validate": "tsx src/cli/validate.ts",
+    "dispatch": "tsx src/cli/dispatch.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run validate && npm test",
+    "assets": "tsx tools/make-assets.ts",
+    "evidence": "tsx src/cli/evidence.ts",
+    "mcp": "tsx src/mcp/main.ts",
+    "agent": "tsx src/agent/run.ts",
+    "release": "tsx src/cli/release.ts",
+    "live:check": "tsx tools/live-check.ts",
+    "app": "tsx src/app/server.ts",
+    "gold:sample": "tsx tools/gold.ts sample",
+    "gold:freeze": "tsx tools/gold.ts freeze",
+    "eval:links": "tsx tools/eval-links.ts",
+    "timing": "tsx tools/timing.ts",
+    "bench": "tsx src/bench/run.ts bench",
+    "bench:llm": "tsx src/bench/run.ts llm",
+    "bench:freeze": "tsx src/bench/run.ts freeze",
+    "verify": "tsx tools/verify.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@relate/relate": "^1.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@types/node": "^26.6.11",
+    "docx": "^9.16.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

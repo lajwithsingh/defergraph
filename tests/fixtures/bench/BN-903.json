@@ -1,0 +1,19 @@
+{
+  "id": "BN-903",
+  "typeId": "B737NG",
+  "title": "Fixture: IDG-1 deferred alone, APU working",
+  "category": "control",
+  "deferrals": [{ "melAta": "24-01-02", "unit": "IDG-1" }],
+  "capabilities": ["RVSM"],
+  "asOf": "2026-11-28",
+  "expected": {
+    "verdict": "GO",
+    "why": "Non-ETOPS flight and the APU generator is available, so the IDG relief applies."
+  },
+  "basis": {
+    "mmel": [{ "source": "FAA-MMEL-B737", "ata": "24-01-02", "page": 118 }],
+    "publicCase": null
+  },
+  "author": "Claude (draft)",
+  "reviewedBy": null
+}

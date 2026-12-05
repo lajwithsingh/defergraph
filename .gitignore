@@ -1,0 +1,13 @@
+node_modules/
+# build/ holds the working store and the model; keep only what judges need.
+build/*
+!build/releases/
+!build/embeddings-cache.bin
+*.log
+.env
+# MMEL PDFs, page images and extracted text are rebuilt by `npm run mmel` (see README, Sources).
+sources/pdf/
+sources/pages/
+sources/extracted/
+
+IMPLEMENTATION.md

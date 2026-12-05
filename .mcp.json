@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "defergraph": {
+      "command": "node",
+      "args": ["bin/defergraph-mcp.mjs"],
+      "env": { "DEFERGRAPH_TODAY": "2026-11-29" }
+    }
+  }
+}

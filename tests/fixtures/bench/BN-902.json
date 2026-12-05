@@ -1,0 +1,19 @@
+{
+  "id": "BN-902",
+  "typeId": "B737NG",
+  "title": "Fixture: APU deferred on an ETOPS flight",
+  "category": "capability",
+  "deferrals": [{ "melAta": "49-01", "unit": "APU" }],
+  "capabilities": ["ETOPS", "RVSM"],
+  "asOf": "2026-11-28",
+  "expected": {
+    "verdict": "NO_GO",
+    "why": "The APU relief applies except for ETOPS; the flight is planned ETOPS."
+  },
+  "basis": {
+    "mmel": [{ "source": "FAA-MMEL-B737", "ata": "49-01", "page": 300 }],
+    "publicCase": null
+  },
+  "author": "Claude (draft)",
+  "reviewedBy": null
+}

@@ -1,0 +1,25 @@
+{
+  "id": "BN-901",
+  "typeId": "B737NG",
+  "title": "Fixture: APU and IDG-1 deferred together",
+  "category": "combination",
+  "deferrals": [
+    { "melAta": "49-01", "unit": "APU" },
+    { "melAta": "24-01-02", "unit": "IDG-1" }
+  ],
+  "capabilities": ["RVSM"],
+  "asOf": "2026-11-28",
+  "expected": {
+    "verdict": "NO_GO",
+    "why": "The IDG relief requires the APU generator to operate and be used throughout the flight; the APU is deferred."
+  },
+  "basis": {
+    "mmel": [
+      { "source": "FAA-MMEL-B737", "ata": "24-01-02", "page": 118 },
+      { "source": "FAA-MMEL-B737", "ata": "49-01", "page": 300 }
+    ],
+    "publicCase": null
+  },
+  "author": "Claude (draft)",
+  "reviewedBy": null
+}

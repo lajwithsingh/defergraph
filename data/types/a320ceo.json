@@ -1,0 +1,148 @@
+{
+  "$comment": "Airbus A320ceo family (A318/A319/A320/A321 ceo). Curated engineering layer: the system dependency model plus the MMEL items DeferGraph reasons about in depth. Item numbers, categories and counts follow the FAA A-320 MMEL Rev 31 draft; the build checks them against the extracted document. Remarks here are short summaries in our own words; the full relief text is loaded from the MMEL at build time. dependsOn: OR inside a group, AND across groups.",
+  "aircraftType": {
+    "id": "A320CEO",
+    "manufacturer": "Airbus",
+    "family": "A320 family (ceo)",
+    "models": ["A318-100", "A319-100", "A320-200", "A321-200"],
+    "sourceId": "FAA-MMEL-A320"
+  },
+  "systems": [
+    { "id": "GEN-1", "name": "Engine 1 driven generator channel (IDG 1)", "ata": "24", "keywords": "gen 1 idg 1 generator fault gcu" },
+    { "id": "GEN-2", "name": "Engine 2 driven generator channel (IDG 2)", "ata": "24", "keywords": "gen 2 idg 2 generator fault gcu" },
+    { "id": "APU", "name": "APU system", "ata": "49", "keywords": "apu auxiliary power unit auto shutdown" },
+    { "id": "APU-GEN", "name": "APU generator channel", "ata": "24", "keywords": "apu gen generator fault", "dependsOn": [["APU"]], "requiredFor": ["ETOPS"] },
+    { "id": "AC-POWER", "name": "AC bus power (function)", "ata": "24", "kind": "function", "essential": true, "dependsOn": [["GEN-1", "GEN-2", "APU-GEN"]] },
+
+    { "id": "ENG1-BLEED", "name": "Engine 1 bleed air supply system", "ata": "36", "keywords": "eng 1 bleed fault leak" },
+    { "id": "ENG2-BLEED", "name": "Engine 2 bleed air supply system", "ata": "36", "keywords": "eng 2 bleed fault leak" },
+    { "id": "APU-BLEED", "name": "APU bleed valve", "ata": "36", "keywords": "apu bleed valve fault", "dependsOn": [["APU"]] },
+    { "id": "XBLEED", "name": "Cross bleed valve", "ata": "36", "keywords": "x bleed crossbleed cross bleed valve fault" },
+    { "id": "XFEED-1-TO-2", "name": "Side 1 to side 2 cross-bleed (function)", "ata": "36", "kind": "function", "dependsOn": [["XBLEED"], ["ENG1-BLEED", "APU-BLEED"]] },
+    { "id": "XFEED-2-TO-1", "name": "Side 2 to side 1 cross-bleed (function)", "ata": "36", "kind": "function", "dependsOn": [["XBLEED"], ["ENG2-BLEED"]] },
+    { "id": "DUCT-1", "name": "Side 1 bleed duct pressure (function)", "ata": "36", "kind": "function", "dependsOn": [["ENG1-BLEED", "APU-BLEED", "XFEED-2-TO-1"]] },
+    { "id": "DUCT-2", "name": "Side 2 bleed duct pressure (function)", "ata": "36", "kind": "function", "dependsOn": [["ENG2-BLEED", "XFEED-1-TO-2"]] },
+
+    { "id": "PACK-1", "name": "Air conditioning pack 1", "ata": "21", "keywords": "pack 1 fault overheat air conditioning", "dependsOn": [["DUCT-1"]] },
+    { "id": "PACK-2", "name": "Air conditioning pack 2", "ata": "21", "keywords": "pack 2 fault overheat air conditioning", "dependsOn": [["DUCT-2"]] },
+    { "id": "PRESSURIZATION", "name": "Cabin pressurization (function)", "ata": "21", "kind": "function", "essential": true, "dependsOn": [["PACK-1", "PACK-2"]] },
+
+    { "id": "HYD-G-EDP", "name": "Green system engine-driven pump", "ata": "29", "keywords": "green hydraulic edp pump low pressure" },
+    { "id": "HYD-Y-EDP", "name": "Yellow system engine-driven pump", "ata": "29", "keywords": "yellow hydraulic edp pump low pressure" },
+    { "id": "HYD-Y-ELEC", "name": "Yellow system electric pump", "ata": "29", "keywords": "yellow hydraulic electric pump", "dependsOn": [["AC-POWER"]] },
+    { "id": "HYD-B-ELEC", "name": "Blue system electric pump", "ata": "29", "keywords": "blue hydraulic electric pump low pressure", "dependsOn": [["AC-POWER"]] },
+    { "id": "PTU", "name": "Power transfer unit", "ata": "29", "keywords": "ptu power transfer unit fault" },
+    { "id": "PTU-G-FROM-Y", "name": "Green pressure via PTU from yellow (function)", "ata": "29", "kind": "function", "dependsOn": [["PTU"], ["HYD-Y"]] },
+    { "id": "HYD-G", "name": "Green hydraulic system pressure (function)", "ata": "29", "kind": "function", "essential": true, "dependsOn": [["HYD-G-EDP", "PTU-G-FROM-Y"]] },
+    { "id": "HYD-Y", "name": "Yellow hydraulic system pressure (function)", "ata": "29", "kind": "function", "essential": true, "dependsOn": [["HYD-Y-EDP", "HYD-Y-ELEC"]] },
+    { "id": "HYD-B", "name": "Blue hydraulic system pressure (function)", "ata": "29", "kind": "function", "essential": true, "dependsOn": [["HYD-B-ELEC"]] },
+
+    { "id": "AP-1", "name": "Autopilot 1", "ata": "22", "keywords": "ap 1 autopilot fmgc 1 fault", "requiredFor": ["CAT_IIIA"] },
+    { "id": "AP-2", "name": "Autopilot 2", "ata": "22", "keywords": "ap 2 autopilot fmgc 2 fault", "requiredFor": ["CAT_IIIA"] },
+    { "id": "AP-ANY", "name": "At least one autopilot available (function)", "ata": "22", "kind": "function", "dependsOn": [["AP-1", "AP-2"]], "requiredFor": ["RVSM"] },
+
+    { "id": "REV-1", "name": "Engine 1 thrust reverser", "ata": "78", "keywords": "rev 1 reverser unlocked fault", "dependsOn": [["HYD-G"]] },
+    { "id": "REV-2", "name": "Engine 2 thrust reverser", "ata": "78", "keywords": "rev 2 reverser unlocked fault", "dependsOn": [["HYD-Y"]] },
+    { "id": "ANTISKID", "name": "Antiskid and nosewheel steering (BSCU)", "ata": "32", "keywords": "antiskid nws bscu brakes fault", "dependsOn": [["HYD-G"]] },
+
+    { "id": "WING-AI-L", "name": "Left wing anti-ice control valve", "ata": "30", "keywords": "wing anti ice valve left lh" },
+    { "id": "WING-AI-R", "name": "Right wing anti-ice control valve", "ata": "30", "keywords": "wing anti ice valve right rh" },
+    { "id": "WING-AI", "name": "Wing anti-ice available (function)", "ata": "30", "kind": "function", "dependsOn": [["WING-AI-L"], ["WING-AI-R"], ["DUCT-1", "DUCT-2"]], "requiredFor": ["KNOWN_ICING"] },
+    { "id": "ENG1-AI", "name": "Engine 1 anti-ice valve", "ata": "30", "keywords": "eng 1 anti ice valve nacelle", "requiredFor": ["KNOWN_ICING"] },
+    { "id": "ENG2-AI", "name": "Engine 2 anti-ice valve", "ata": "30", "keywords": "eng 2 anti ice valve nacelle", "requiredFor": ["KNOWN_ICING"] },
+
+    { "id": "FUEL-L1", "name": "Left wing tank pump 1", "ata": "28", "keywords": "fuel l tk pump 1 lo pr wing tank" },
+    { "id": "FUEL-L2", "name": "Left wing tank pump 2", "ata": "28", "keywords": "fuel l tk pump 2 lo pr wing tank" },
+    { "id": "FUEL-R1", "name": "Right wing tank pump 1", "ata": "28", "keywords": "fuel r tk pump 1 lo pr wing tank" },
+    { "id": "FUEL-R2", "name": "Right wing tank pump 2", "ata": "28", "keywords": "fuel r tk pump 2 lo pr wing tank" },
+
+    { "id": "ADIRU-1", "name": "ADIRU 1", "ata": "34", "keywords": "adiru 1 adr ir fault", "requiredFor": ["RVSM"] },
+    { "id": "ADIRU-2", "name": "ADIRU 2", "ata": "34", "keywords": "adiru 2 adr ir fault", "requiredFor": ["RVSM"] },
+    { "id": "ADIRU-3", "name": "ADIRU 3", "ata": "34", "keywords": "adiru 3 adr ir fault" },
+    { "id": "XPDR-1", "name": "ATC transponder 1", "ata": "34", "keywords": "atc 1 transponder xpdr" },
+    { "id": "XPDR-2", "name": "ATC transponder 2", "ata": "34", "keywords": "atc 2 transponder xpdr" },
+    { "id": "XPDR-ANY", "name": "At least one transponder available (function)", "ata": "34", "kind": "function", "dependsOn": [["XPDR-1", "XPDR-2"]], "requiredFor": ["RVSM"] },
+    { "id": "TCAS", "name": "Traffic alert and collision avoidance system", "ata": "34", "keywords": "tcas traffic" }
+  ],
+  "melItems": [
+    {
+      "ata": "21-52-01", "title": "Packs", "category": "C", "installed": 2, "required": 1,
+      "governs": ["PACK-1", "PACK-2"],
+      "prohibits": ["ETOPS", "ETOPS_BEYOND_120"],
+      "remarks": "Not for ETOPS. One may be inoperative with a flight altitude limit and ECAM conditions."
+    },
+    {
+      "ata": "24-20-01", "title": "Engine driven generator channel (IDG, GCU, line contactor)", "category": "B", "installed": 2, "required": 1,
+      "governs": ["GEN-1", "GEN-2"],
+      "requiresOperative": ["APU-GEN"],
+      "prohibits": ["ETOPS", "ETOPS_BEYOND_120"],
+      "remarks": "Not for ETOPS. One may be inoperative if the APU generator works normally and is used throughout the flight."
+    },
+    {
+      "ata": "24-20-02", "title": "APU generator channel", "category": "C", "installed": 1, "required": 0,
+      "governs": ["APU-GEN"],
+      "prohibits": ["ETOPS", "ETOPS_BEYOND_120"],
+      "remarks": "Not for ETOPS. May be inoperative with the APU GEN switched off."
+    },
+    {
+      "ata": "49-10-01", "title": "APU system", "category": "C", "installed": 1, "required": 0,
+      "governs": ["APU"],
+      "prohibits": ["ETOPS", "ETOPS_BEYOND_120"],
+      "remarks": "Not for ETOPS. May be inoperative."
+    },
+    {
+      "ata": "36-11-01", "title": "Bleed air supply systems", "category": "C", "installed": 2, "required": 1,
+      "governs": ["ENG1-BLEED", "ENG2-BLEED"],
+      "prohibits": ["ETOPS_BEYOND_120", "KNOWN_ICING"],
+      "remarks": "Not for ETOPS beyond 120 minutes. One may be inoperative with its bleed switched off, outside known icing."
+    },
+    {
+      "ata": "36-12-02", "title": "APU bleed valve", "category": "C", "installed": 1, "required": 0,
+      "governs": ["APU-BLEED"],
+      "remarks": "May be inoperative closed with the APU bleed switched off."
+    },
+    {
+      "ata": "36-12-04", "title": "Cross bleed valve", "category": "C", "installed": 1, "required": 0,
+      "governs": ["XBLEED"],
+      "remarks": "May be inoperative; see the MMEL relief for the conditions."
+    },
+    {
+      "ata": "22-10-01", "title": "Autopilot systems", "category": "C", "installed": 2, "required": 1,
+      "governs": ["AP-1", "AP-2"],
+      "prohibits": ["CAT_IIIA"],
+      "remarks": "One may be inoperative if approach minimums do not require it."
+    },
+    {
+      "ata": "78-30-01", "title": "Thrust reverser systems", "category": "C", "installed": 2, "required": 1,
+      "governs": ["REV-1", "REV-2"],
+      "remarks": "One may be inoperative deactivated and secured stowed."
+    },
+    {
+      "ata": "30-11-01", "title": "Wing anti-ice control valves", "category": "C", "installed": 2, "required": 0,
+      "governs": ["WING-AI-L", "WING-AI-R"],
+      "prohibits": ["ETOPS_BEYOND_120", "KNOWN_ICING"],
+      "remarks": "Not for ETOPS beyond 120 minutes. May be inoperative secured closed, outside known icing."
+    },
+    {
+      "ata": "30-21-01", "title": "Engine anti-ice valves", "category": "C", "installed": 2, "required": 1,
+      "governs": ["ENG1-AI", "ENG2-AI"],
+      "prohibits": ["ETOPS_BEYOND_120", "KNOWN_ICING"],
+      "remarks": "Not for ETOPS beyond 120 minutes. One may be inoperative secured closed, outside known icing."
+    },
+    {
+      "ata": "28-21-01", "title": "Wing tank pumps", "category": "C", "installed": 4, "required": 3,
+      "governs": ["FUEL-L1", "FUEL-L2", "FUEL-R1", "FUEL-R2"],
+      "remarks": "One may be inoperative; see the MMEL relief for the fuel conditions."
+    },
+    {
+      "ata": "34-52-01", "title": "ATC transponders", "category": "D", "installed": 2, "required": 1,
+      "governs": ["XPDR-1", "XPDR-2"],
+      "remarks": "Any in excess of those required by regulation may be inoperative."
+    },
+    {
+      "ata": "34-43-01", "title": "Traffic alert and collision avoidance system", "category": "C", "installed": 1, "required": 0,
+      "governs": ["TCAS"],
+      "remarks": "May be inoperative; see the MMEL relief for the conditions."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "file": "F:\\neo4j-relatedb\\Ideas\\defergraph\\build\\releases\\DG101-20261130.rl",
+  "sha256": "d8fd516ba927254b921c6a05587a2555eaf9dcabf8ba16b799fec05295782566",
+  "flight": "DG101-20261130",
+  "frozenAt": "2026-11-29T04:31:55.535Z",
+  "verdict": "NO_GO",
+  "noGoReasons": [
+    "OPEN_WRITE_UP",
+    "CAPABILITY_LOST",
+    "CAPABILITY_LOST"
+  ],
+  "relateCheck": {
+    "data": [
+      {
+        "flight": "DG101-20261130",
+        "date": "2026-11-30",
+        "decisions": []
+      }
+    ],
+    "timings": {
+      "elapsed_ms": 2.7133000000000003,
+      "parse_ms": 0.8198,
+      "plan_ms": 0.28650000000000003,
+      "execute_ms": 1.5453000000000001,
+      "lex_parse_ms": 0.1595,
+      "rewrite_ms": 0.0286,
+      "lower_ms": 0.32739999999999997,
+      "result_generation_ms": 0.0021
+    },
+    "planCache": "miss"
+  }
+}

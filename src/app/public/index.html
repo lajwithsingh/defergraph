@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Can this aircraft fly with what's broken? DeferGraph follows the MMEL, the aircraft's systems and the flight in one graph.">
+  <title>DeferGraph · dispatch board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/story.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><h1>DeferGraph</h1></div>
+    <form class="search" id="search-form" role="search">
+      <input id="search" type="search" placeholder="Search defects, notes, MMEL" autocomplete="off" aria-label="Search">
+      <div class="search-results" id="search-results" hidden></div>
+    </form>
+    <div class="modes" role="tablist" aria-label="View">
+      <button class="mode on" data-mode="story" role="tab">Simple</button>
+      <button class="mode" data-mode="engineer" role="tab">Engineer</button>
+    </div>
+    <div class="meta">
+      <span class="today" id="today"></span>
+      <span class="live" id="live-badge" title="Live feed"><span class="dot"></span><span id="live-source">Connecting</span></span>
+    </div>
+  </header>
+
+  <main class="story" id="story" aria-live="polite"></main>
+
+  <main class="layout" id="engineer" hidden>
+    <aside class="fleet" aria-label="Fleet">
+      <h2>Fleet</h2>
+      <div id="fleet"></div>
+      <h2 class="feed-title">Decisions</h2>
+      <ol id="decisions" class="decisions"></ol>
+    </aside>
+
+    <section class="flight" id="flight" aria-live="polite">
+      <div class="empty"><h2>Pick a flight</h2></div>
+    </section>
+
+    <aside class="evidence" id="evidence" aria-label="Evidence">
+      <h2>Evidence</h2>
+    </aside>
+  </main>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="close" id="lightbox-close" aria-label="Close">×</button>
+    <img id="lightbox-img" alt="">
+    <p id="lightbox-caption"></p>
+  </div>
+
+  <footer class="foot">Research prototype · fictional fleet · not for real dispatch</footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

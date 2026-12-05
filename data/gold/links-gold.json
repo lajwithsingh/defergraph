@@ -1,0 +1,1907 @@
+{
+  "$comment": "Hand-labelled MMEL condition links. Do not edit after FROZEN.sha256 exists.",
+  "seed": 42,
+  "createdOn": "2026-12-05",
+  "items": [
+    {
+      "id": "G001",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "34-32",
+      "relief": 1,
+      "page": 271,
+      "pageLabel": "34-19",
+      "phrase": "instruments",
+      "context": "(O) May be inoperative provided: a) Associated instruments operate normally from isolated sources, and b) Inoperative switches are not moved during flight.",
+      "linker": {
+        "toItem": "34-19",
+        "confidence": 0.753,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G002",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "23-04-01-01",
+      "relief": 1,
+      "page": 92,
+      "pageLabel": "23-7",
+      "phrase": "Flight deck to cabin and cabin to flight deck interphone functions",
+      "context": "(O) May be inoperative provided: a) Flight deck to cabin and cabin to flight deck interphone functions operate normally on at least 50% of cabin handsets, and b) Alternate communications procedures between affected flight attendant station(s) are established and used.",
+      "linker": {
+        "toItem": "23-04-02-01",
+        "confidence": 0.868,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G003",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "29-03-02",
+      "relief": 1,
+      "page": 206,
+      "pageLabel": "29-1",
+      "phrase": "hydraulic Low Pressure lights",
+      "context": "(O) One may be inoperative provided: a) Associated system pressure is checked before each departure, and b) All hydraulic Low Pressure lights operate normally.",
+      "linker": {
+        "toItem": "29-08",
+        "confidence": 0.7,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G004",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "21-26-02",
+      "relief": 1,
+      "page": 32,
+      "pageLabel": "21-4",
+      "phrase": "packs",
+      "context": "(M)(O) May be inoperative provided: a) Blower fan operates normally, b) EXTRACT pb-sw is set at OVRD, c) Both packs are operative, d) VENT AVNCS SYS FAULT ECAM caution is not present, and e) Outside air temperature (OAT) and time on ground with electrical power on are limited as follows: OAT< 38°C",
+      "linker": {
+        "toItem": "21-52-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G005",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "28-26",
+      "relief": 47,
+      "page": 204,
+      "pageLabel": "28-26",
+      "phrase": "alert switch/indicator",
+      "context": "(M) One may be inoperative provided: a) Affected alert switch/indicator is failed in an open condition, and b) Remaining alert switch/indicator is verified to operate normally.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G006",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "21-26-09",
+      "relief": 1,
+      "page": 35,
+      "pageLabel": "21-7",
+      "phrase": "packs",
+      "context": "(O) May be inoperative provided: a) Blower and extract fans operate normally, b) EXTRACT pb switch is set at OVRD, c) Both packs are operative, and d) VENT AVNCS SYS FAULT ECAM caution is not present.",
+      "linker": {
+        "toItem": "21-52-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G007",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "23-19-01-03",
+      "relief": 2,
+      "page": 108,
+      "pageLabel": "23-23",
+      "phrase": "Audio alerting system",
+      "context": "(O) May be inoperative provided: a) Audio alerting system operates normally, b) Audio alerting system differentiates between normal and emergency calls, c) If affected visual alerting system is used for lavatory smoke detector alerting, an alternate lavatory smoke detector alert (audio or visual)",
+      "linker": {
+        "toItem": "23-19-01-04",
+        "confidence": 0.796,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G008",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "34-10-02",
+      "relief": 1,
+      "page": 325,
+      "pageLabel": "34-9",
+      "phrase": "ADIRS",
+      "context": "(O) ADIRS 2 or 3 selector may be inoperative provided the associated ADIRS is considered inoperative.",
+      "linker": {
+        "toItem": "34-10-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G009",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "21-63-02",
+      "relief": 2,
+      "page": 54,
+      "pageLabel": "21-26",
+      "phrase": "pack controllers",
+      "context": "(O) May be inoperative provided: a) HOT AIR pb switch is selected OFF, b) Hot air pressure regulating valve is verified closed on ECAM COND page, and c) Both pack controllers operate normally.",
+      "linker": {
+        "toItem": "21-52-01",
+        "confidence": 0.723,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G010",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "30-04-02",
+      "relief": 1,
+      "page": 214,
+      "pageLabel": "30-5",
+      "phrase": "valve",
+      "context": "(O) May be inoperative provided valve is verified to operates normally before each departure.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G011",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "22-05-01",
+      "relief": 1,
+      "page": 79,
+      "pageLabel": "22-5",
+      "phrase": "Mach trim system",
+      "context": "(M) One may be inoperative deactivated provided: a) Remaining Mach trim system is verified to operate normally, and b) Mach trim fail light operates normally.",
+      "linker": {
+        "toItem": "22-05",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G012",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "22-83-01",
+      "relief": 1,
+      "page": 69,
+      "pageLabel": "22-12",
+      "phrase": "Flight Director",
+      "context": "(M)(O) Except for ETOPS, may be inoperative provided: a) FMGC 1 is deactivated, b) FMGC 2 is operative, c) Alternate procedures are established and used, d) Associated Autopilot and Flight Director are considered inoperative, e) Associated ILS DME displayed on PFD is considered inoperative.",
+      "linker": {
+        "toItem": "22-10-02",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G013",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "34-35-02",
+      "relief": 1,
+      "page": 271,
+      "pageLabel": "34-19",
+      "phrase": "IRS Data Display",
+      "context": "May be inoperative provided IRS Data Display operates normally.",
+      "linker": {
+        "toItem": "34-35-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G014",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "49-02",
+      "relief": 1,
+      "page": 300,
+      "pageLabel": "49-1",
+      "phrase": "APU Auto Shutdown System",
+      "context": "May be inoperative provided APU Auto Shutdown System operates normally.",
+      "linker": {
+        "toItem": "49-03",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G015",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "32-44-03",
+      "relief": 1,
+      "page": 299,
+      "pageLabel": "32-13",
+      "phrase": "BSCU channels/systems",
+      "context": "(O) One may be inoperative provided both BSCU channels/systems operate normally",
+      "linker": {
+        "toItem": "32-42-03",
+        "confidence": 0.791,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G016",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "30-09-02-01",
+      "relief": 1,
+      "page": 218,
+      "pageLabel": "30-9",
+      "phrase": "heater function",
+      "context": "(M) Except for ETOPS beyond 120 minutes, may be inoperative provided: a) Associated heater function is verified to operate normally, and b) Airplane is not operated in known or forecast icing conditions.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G017",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "32-42-03",
+      "relief": 2,
+      "page": 291,
+      "pageLabel": "32-5",
+      "phrase": "brake system",
+      "context": "M)(O) May be inoperative provided: a) Alternate brake system is verified to operate normally before each departure, b) Brake pressure indicators operate normally, c) The affected channel/system is deactivated, d) Prior to each flight, the CFDS does not indicate an L/G SYS DISAGREE caution, e)",
+      "linker": {
+        "toItem": "32-48-01",
+        "confidence": 0.774,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G018",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "23-19-01-02",
+      "relief": 1,
+      "page": 107,
+      "pageLabel": "23-22",
+      "phrase": "Flight deck visual alerting system",
+      "context": "May be inoperative provided: a) Flight deck visual alerting system operates normally, and b) Flight deck visual alerting system differentiates between normal and emergency calls.",
+      "linker": {
+        "toItem": "23-19-01-03",
+        "confidence": 0.855,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G019",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "22-81-03",
+      "relief": 12,
+      "page": 67,
+      "pageLabel": "22-10",
+      "phrase": "V/S-FPA selection knob",
+      "context": "(O) May be inoperative provided: a) V/S-FPA selection knob operates normally, and b) Alternate procedures are established and used.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G020",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "24-01-02",
+      "relief": 1,
+      "page": 118,
+      "pageLabel": "24-1",
+      "phrase": "APU generator",
+      "context": "(M)(O) Except for ETOPS, may be inoperative provided: APU generator operates normally and is used throughout flight.",
+      "linker": {
+        "toItem": "24-02",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G021",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "24-20-01",
+      "relief": 1,
+      "page": 101,
+      "pageLabel": "24-2",
+      "phrase": "APU generator",
+      "context": "(M)(O) Except for ETOPS, one may be inoperative provided: a) APU generator operates normally and is used throughout the flight, b) Operator ensures that the APU oil quantity is adequate for the intended flight, c) All busses can be powered, d) All indications and warnings associated with the",
+      "linker": {
+        "toItem": "24-20-02",
+        "confidence": 0.875,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G022",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "28-01-01-02",
+      "relief": 1,
+      "page": 179,
+      "pageLabel": "28-1",
+      "phrase": "main tank aft pumps",
+      "context": "(M)(O) One may be inoperative provided: a) Both main tank aft pumps operate normally, b) At start of takeoff, fuel quantity in associated tank is not less than 4,800 lbs.",
+      "linker": {
+        "toItem": "28-01-01-01",
+        "confidence": 0.761,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G023",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "27-05",
+      "relief": 1,
+      "page": 169,
+      "pageLabel": "27-5",
+      "phrase": "quality indicators",
+      "context": "May be inoperative provided warning lights, hydraulic pressure, and quality indicators operate normally.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G024",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "24-05",
+      "relief": 1,
+      "page": 119,
+      "pageLabel": "24-2",
+      "phrase": "LOW OIL PRESSURE/DRIVE light and oil temperature indicator",
+      "context": "May be inoperative provided associated LOW OIL PRESSURE/DRIVE light and oil temperature indicator operates normally.",
+      "linker": {
+        "toItem": "24-03-02",
+        "confidence": 0.683,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G025",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "28-15-02",
+      "relief": 1,
+      "page": 188,
+      "pageLabel": "28-10",
+      "phrase": "Flight deck center tank fuel quantity indicator",
+      "context": "(M)(O) May be inoperative provided: a) Both auxiliary fuel transfer systems operate normally, b) Flight deck center tank fuel quantity indicator operates normally, c) Tank is emptied and serviced with a known quantity of fuel, and d) AFM normal procedures are used for in-flight fuel transfer.",
+      "linker": {
+        "toItem": "28-07-04",
+        "confidence": 0.97,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G026",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "33-40-02",
+      "relief": 4,
+      "page": 312,
+      "pageLabel": "33-7",
+      "phrase": "associated light",
+      "context": "May be inoperative in the retracted position provided that the associated light is considered inoperative.",
+      "linker": {
+        "toItem": "33-20-01",
+        "confidence": 0.732,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G027",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "79-04",
+      "relief": 1,
+      "page": 330,
+      "pageLabel": "79-2",
+      "phrase": "oil quantity indicators",
+      "context": "May be inoperative provide associated oil pressure, oil temperature, and oil quantity indicators operates normally.",
+      "linker": {
+        "toItem": "79-01-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G028",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "32-60-03",
+      "relief": 5,
+      "page": 301,
+      "pageLabel": "32-15",
+      "phrase": "antiskid system",
+      "context": "(M) May be inoperative provided antiskid system operates normally.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G029",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "33-03-04",
+      "relief": 1,
+      "page": 239,
+      "pageLabel": "33-4",
+      "phrase": "Manual control function",
+      "context": "(O) May be inoperative provided: a) Manual control function operates normally, and b) Alternate procedures are established and used.",
+      "linker": {
+        "toItem": "21-19-01",
+        "confidence": 0.786,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G030",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "22-03-01-02",
+      "relief": 1,
+      "page": 78,
+      "pageLabel": "22-4",
+      "phrase": "Rudder Pressure Reducer System",
+      "context": "(M)(O) May be inoperative provided: a) Yaw damper switch remains OFF, and b) Rudder Pressure Reducer System is verified to operate normally.",
+      "linker": {
+        "toItem": "27-19",
+        "confidence": 0.751,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G031",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "33-10-01",
+      "relief": 1,
+      "page": 306,
+      "pageLabel": "33-1",
+      "phrase": "RH dome light",
+      "context": "all required instruments, controls, and other devices for which they are provided, b) Remaining lights are positioned so that direct rays are shielded from flight crewmembers’ eyes, c) Lighting configuration and intensity is acceptable to the flightcrew, and d) RH dome light is operative.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G032",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "32-42-03",
+      "relief": 3,
+      "page": 292,
+      "pageLabel": "32-6",
+      "phrase": "brake system",
+      "context": "(M)(O) May be inoperative provided: a) BSCU P/N E21327307 or P/N E21327308 is not installed, b) Alternate brake system is verified to operate normally before each departure, c) Brake pressure indicators operate normally, d) Affected channel/system is deactivated, e) Prior to each flight, the CFDS",
+      "linker": {
+        "toItem": "32-48-01",
+        "confidence": 0.774,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G033",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "21-52-01",
+      "relief": 8,
+      "page": 46,
+      "pageLabel": "21-18",
+      "phrase": "Avionics equipment ventilation system",
+      "context": "COND CTL 1(2)-A FAULT, and AIR COND CTL 1(2)-B FAULT cautions associated with operative side are not displayed on ECAM, c) Affected pack pb-sw is set to OFF, d) HI FLOW pb-sw is set to ON, e) Avionics equipment ventilation system operates normally, and f) Pack flow control valve is secured closed.",
+      "linker": {
+        "toItem": "21-26-10",
+        "confidence": 0.883,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G034",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "34-41-01",
+      "relief": 7,
+      "page": 333,
+      "pageLabel": "34-17",
+      "phrase": "manual tilt function",
+      "context": "May be inoperative provided manual tilt function operates normally.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G035",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "28-01-03-01",
+      "relief": 1,
+      "page": 181,
+      "pageLabel": "28-3",
+      "phrase": "main tank forward pumps",
+      "context": "(M)(O) Except for ETOPS beyond 120 minutes, one may be inoperative provided: a) Both main tank forward pumps operate normally, b) At start of takeoff, fuel quantity in associated tank is not less than 7,500 lbs.",
+      "linker": {
+        "toItem": "28-01-01-02",
+        "confidence": 0.771,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G036",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "28-40-06",
+      "relief": 11,
+      "page": 234,
+      "pageLabel": "28-29",
+      "phrase": "fuel used indicator",
+      "context": "(M) One may be inoperative provided: a) Fuel quantity in associated tank is verified after each refueling by manual magnetic indicators or by corresponding fuel quantity indicator on refuel/defuel panel, and b) Associated fuel used indicator operates normally.",
+      "linker": {
+        "toItem": "73-30-02",
+        "confidence": 0.802,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G037",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "52-30-04",
+      "relief": 2,
+      "page": 393,
+      "pageLabel": "52-4",
+      "phrase": "Hand pump",
+      "context": "(M) May be inoperative provided: a) Hand pump operates normally, and b) Cargo doors are fully open during loading and unloading.",
+      "linker": {
+        "toItem": "52-30-03",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G038",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "27-07-03",
+      "relief": 1,
+      "page": 170,
+      "pageLabel": "27-6",
+      "phrase": "Load Alleviation System",
+      "context": "(M)(O) May be inoperative provided: a) System is deactivated, b) Appropriate performance adjustments are applied, and c) Load Alleviation System is considered inoperative.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G039",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "26-08-02",
+      "relief": 1,
+      "page": 149,
+      "pageLabel": "26-3",
+      "phrase": "APU fire detection system",
+      "context": "(O) May be inoperative extinguished provided: d) APU fire detection system operates normally, and e) A fire warning test is performed before each APU start.",
+      "linker": {
+        "toItem": "26-14-01",
+        "confidence": 0.93,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G040",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "28-03-01",
+      "relief": 1,
+      "page": 183,
+      "pageLabel": "28-5",
+      "phrase": "FUEL system annunciator light",
+      "context": "(M)(O) May be inoperative provided: a) Associated fuel pump is not used, and b) MASTER CAUTION lights and FUEL system annunciator light are verified to operate normally.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G041",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "22-16-02-04",
+      "relief": 1,
+      "page": 83,
+      "pageLabel": "22-9",
+      "phrase": "selected vertical speed indications",
+      "context": "May be inoperative and associated selector used provided selected vertical speed indications operate normally.",
+      "linker": {
+        "toItem": "22-16-01",
+        "confidence": 0.836,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G042",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "27-21",
+      "relief": 1,
+      "page": 178,
+      "pageLabel": "27-14",
+      "phrase": "Standby hydraulic pump",
+      "context": "(M)(O) May inoperative provided: a) Rudder is verified to operate normally on hydraulic systems A and B independently, b) Standby hydraulic pump is verified to operate normally, and c) Rudder force fight monitor is deactivated.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G043",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "33-40-06",
+      "relief": 1,
+      "page": 313,
+      "pageLabel": "33-8",
+      "phrase": "Strobe lights",
+      "context": "(O) May be inoperative provided: a) Strobe lights operate normally, and b) Alternate procedures are established and used.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G044",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "22-16-02-07",
+      "relief": 1,
+      "page": 83,
+      "pageLabel": "22-9",
+      "phrase": "Selected airspeed indications",
+      "context": "May be inoperative provided: a) Selected airspeed indications operate normally, b) Selected heading indications operate normally, c) Selected vertical speed indications operate normally, d) Selected altitude indications operate normally, and e) Selected course indications operate normally.",
+      "linker": {
+        "toItem": "22-16-02-01",
+        "confidence": 0.7,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G045",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "27-20-03",
+      "relief": 1,
+      "page": 177,
+      "pageLabel": "27-13",
+      "phrase": "Automatic Speedbrake System",
+      "context": "(77,110 kg), and d) Automatic Speedbrake System is considered inoperative.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G046",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "28-26",
+      "relief": 50,
+      "page": 204,
+      "pageLabel": "28-26",
+      "phrase": "fuel quantity indicator display",
+      "context": "(M) May be open provided: a) Associated fuel quantity indicator display is verified to operate normally before each flight, and b) Alert message displays are verified to operate normally before each flight.",
+      "linker": {
+        "toItem": "28-07-04",
+        "confidence": 0.667,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G047",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "21-17-02",
+      "relief": 1,
+      "page": 52,
+      "pageLabel": "21-35",
+      "phrase": "ZONE TEMP light",
+      "context": "May be inoperative provided associated ZONE TEMP light operates normally.",
+      "linker": {
+        "toItem": "21-18-02",
+        "confidence": 0.99,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G048",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "30-11-02",
+      "relief": 1,
+      "page": 219,
+      "pageLabel": "30-10",
+      "phrase": "No.2 window heaters",
+      "context": "Except for ETOPS beyond 120 minutes, one may be inoperative provided: a) Airplane is not operated in known or forecast icing conditions, b) Both No.2 window heaters operate normally, c) Windshield defog system operates normally, d) Airspeed is limited to 250 KIAS below 10,000 ft.",
+      "linker": {
+        "toItem": "30-11-03",
+        "confidence": 0.964,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G049",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "30-11-01",
+      "relief": 1,
+      "page": 219,
+      "pageLabel": "30-10",
+      "phrase": "Windshield defog system",
+      "context": "2 window heater may be inoperative provided: a) Airplane is not operated in known or forecast icing conditions, b) Windshield defog system operates normally, and c) Airspeed is limited to 250 KIAS below 10,000 ft.",
+      "linker": {
+        "toItem": "30-12",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G050",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "24-20-01",
+      "relief": 10,
+      "page": 111,
+      "pageLabel": "24-12",
+      "phrase": "Galley automatic shedding",
+      "context": "All indications and warnings associated with the remaining engine and APU driven generator channels operate normally, e) Galley automatic shedding is verified to operate normally, f) Aircraft remains at or below FL 330, g) Approach minimums do not require its use, and h) FWD ACT is empty or not",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G051",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "29-07-03",
+      "relief": 1,
+      "page": 207,
+      "pageLabel": "29-2",
+      "phrase": "Low Pressure light",
+      "context": "May be inoperative provided associated Low Pressure light operates normally.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G052",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "36-11-01",
+      "relief": 2,
+      "page": 359,
+      "pageLabel": "36-4",
+      "phrase": "speedbrakes",
+      "context": "(O) Except for ETOPS beyond 120 minutes, one may be inoperative provided: a) The associated ENG BLEED pb-sw is selected OFF, b) The aircraft is not operated in known or forecast icing conditions, c) The speedbrakes are operative, and d) The X-BLEED valve selector switch is selected OPEN.",
+      "linker": {
+        "toItem": "27-92-01",
+        "confidence": 0.761,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G053",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "27-51-01",
+      "relief": 1,
+      "page": 179,
+      "pageLabel": "27-8",
+      "phrase": "Slats and flaps",
+      "context": "(M)(O) SFCS 2 flap channel may be inoperative provided: a) Slats and flaps operate normally on SFCC 1, b) Operation of SFCC 1 WTBs are confirmed by tests before each departure, c) Electrical supply to SFCC 2 flap channel is inhibited, d) ELAC, SEC, ADIRS, LGCIU, FAC, and RA systems operate",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G054",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "27-54-02",
+      "relief": 1,
+      "page": 182,
+      "pageLabel": "27-11",
+      "phrase": "minimum idle on ground function",
+      "context": "SFCC 1 WTBs are confirmed by tests before each departure, c) Electrical supply to SFCC 2 flap channel is inhibited, d) ELAC, SEC, ADIRS, LGCIU, FAC, and RA systems operate normally, e) Spoilers surfaces 2 and 4 operate normally, and f) The minimum idle on ground function is considered inoperative.",
+      "linker": {
+        "toItem": "73-20-03",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G055",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "28-40-10",
+      "relief": 1,
+      "page": 251,
+      "pageLabel": "28-46",
+      "phrase": "Fuel Used indications",
+      "context": "May be inoperative provided: a) Associated indication is available on the MCDU, and b) Fuel Used indications operate normally.",
+      "linker": {
+        "toItem": "73-30-02",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G056",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "21-52-01",
+      "relief": 1,
+      "page": 74,
+      "pageLabel": "21-57",
+      "phrase": "IDU COOLING OFF light",
+      "context": "May be inoperative provided IDU COOLING OFF light operates normally.",
+      "linker": {
+        "toItem": "21-52-02",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G057",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "36-05-02",
+      "relief": 2,
+      "page": 292,
+      "pageLabel": "36-4",
+      "phrase": "APU bleed air system",
+      "context": "(M)(O) Except for ETOPS beyond 120 minutes, may be inoperative provided: a) Valves are secured closed before engine start, b) Airplane is not operated in known or forecast icing conditions, c) APU bleed air system operates normally, and d) Flight altitude remains at or below 17,000ft.",
+      "linker": {
+        "toItem": "49-07",
+        "confidence": 0.884,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G058",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "23-19-02-04",
+      "relief": 1,
+      "page": 112,
+      "pageLabel": "23-27",
+      "phrase": "Courier/supernumerary address system",
+      "context": "(O) May be inoperative provided: a) Courier/supernumerary address system operates normally, and b) Alternate procedures are established and used.",
+      "linker": {
+        "toItem": "23-02-02",
+        "confidence": 0.914,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G059",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "21-45-02",
+      "relief": 1,
+      "page": 69,
+      "pageLabel": "21-52",
+      "phrase": "Recirculation fan",
+      "context": "(M)(O) May be inoperative in closed position provided: a) Flight is conducted in an unpressurized configuration, b) Recirculation fan operates normally, c) Both E/E equipment cooling exhaust fans operate normally , and d) Procedures are established and used to ensure main deck (as applicable) and",
+      "linker": {
+        "toItem": "21-31-03",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G060",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "36-11-08",
+      "relief": 9,
+      "page": 367,
+      "pageLabel": "36-12",
+      "phrase": "BMC 2",
+      "context": "(O) Except for ETOPS beyond 120 minutes, may be inoperative provided: a) BMC 2 is operative, b) Associated BLEED pb-sw is set to OFF, c) Associated PACK pb-sw is set to OFF, d) X-BLEED selector is set to SHUT, e) APU bleed leak detection loop is considered inoperative, f) Aircraft is not operated",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G061",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "23-11-01",
+      "relief": 2,
+      "page": 71,
+      "pageLabel": "23-1",
+      "phrase": "Aircraft SATVOICE system",
+      "context": "(O) May be inoperative while conducting operations that require two LRCS provided: a) Aircraft SATVOICE system operates normally, b) SATVOICE services are available as an LRCS over the intended route of flight, c) The ICAO Flight Plan is updated (as required) to notify ATC of the communications",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G062",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "73-11-01",
+      "relief": 1,
+      "page": 402,
+      "pageLabel": "73-1",
+      "phrase": "APU generator",
+      "context": "One may be inoperative in the closed position on one engine provided that the APU generator is operative.",
+      "linker": {
+        "toItem": "24-20-02",
+        "confidence": 0.775,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G063",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "27-51-01",
+      "relief": 2,
+      "page": 179,
+      "pageLabel": "27-8",
+      "phrase": "minimum idle on ground function",
+      "context": "before each departure, c) Electrical supply to SFCC 2 flap channel is inhibited, d) ELAC, SEC, ADIRS, LGCIU, FAC, and RA systems operate normally, e) Spoilers surfaces 2 and 4 operate normally, f) The minimum idle on ground function is considered inoperative, and g) The OAT is below ISA+35 °C.",
+      "linker": {
+        "toItem": "73-20-03",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G064",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "28-26",
+      "relief": 24,
+      "page": 200,
+      "pageLabel": "28-22",
+      "phrase": "Auxiliary Fuel Tanks shall not be fueled until refueling valve has been verified to",
+      "context": "NOTE 1: Auxiliary Fuel Tanks shall not be fueled until refueling valve has been verified to operate normally.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G065",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "28-02",
+      "relief": 2,
+      "page": 182,
+      "pageLabel": "28-4",
+      "phrase": "LOW PRESSURE light of operating center fuel tank pump",
+      "context": "calculations are adjusted by weight of center tank fuel, c) Effect on airplane balance, in event fuel cannot be used, is accounted for, d) LOW PRESSURE light of operating center fuel tank pump operates normally, e) Center tank quantity indication operates normally, and f) Boost pump is deactivated.",
+      "linker": {
+        "toItem": "28-03-02",
+        "confidence": 0.886,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G066",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "36-22-18",
+      "relief": 5,
+      "page": 379,
+      "pageLabel": "36-24",
+      "phrase": "Speedbrakes",
+      "context": "loop is deactivated, c) ENG 1 BLEED pb-sw is set to OFF, d) PACK 1 pb-sw is set to OFF, e) X-BLEED selector is set to SHUT, f) APU BLEED pb-sw is set to OFF, g) Aircraft is not operated in known or forecast icing conditions, h) Speedbrakes are operative, and i) Airplane remains at or below FL 370.",
+      "linker": {
+        "toItem": "27-92-01",
+        "confidence": 0.761,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G067",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "26-10-02",
+      "relief": 1,
+      "page": 150,
+      "pageLabel": "26-4",
+      "phrase": "Bell cutout function switch",
+      "context": "May be inoperative provided: a) Bell cutout function switch operates normally, and b) Fire Warning Bell operates normally.",
+      "linker": {
+        "toItem": "26-10-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G068",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "26-19-01-01",
+      "relief": 1,
+      "page": 160,
+      "pageLabel": "26-14",
+      "phrase": "opposite loop",
+      "context": "(O) One loop (A or B) in each compartment may be inoperative provided opposite loop is checked to operate normally.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G069",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "34-40-01",
+      "relief": 1,
+      "page": 278,
+      "pageLabel": "34-26",
+      "phrase": "RA visual display",
+      "context": "May be inoperative on non-flying pilot side provided: a) TA and RA visual display is operative on flying pilot side, and b) TA and RA audio function is operative on flying pilot side.",
+      "linker": {
+        "toItem": "34-40-02",
+        "confidence": 0.664,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G070",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "32-42-04",
+      "relief": 4,
+      "page": 295,
+      "pageLabel": "32-9",
+      "phrase": "Autobrake indications on ECAM WHEEL page",
+      "context": "May be inoperative provided Autobrake indications on ECAM WHEEL page operate normally.",
+      "linker": {
+        "toItem": "32-60-03",
+        "confidence": 0.877,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G071",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "22-16-02-01",
+      "relief": 1,
+      "page": 82,
+      "pageLabel": "22-8",
+      "phrase": "selected airspeed indications",
+      "context": "May be inoperative and associated selector used provided selected airspeed indications operate normally.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G072",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "36-00-00",
+      "relief": 2,
+      "page": 356,
+      "pageLabel": "36-1",
+      "phrase": "APU Leak detection loop",
+      "context": "May be displayed provided APU Leak detection loop is considered inoperative.",
+      "linker": {
+        "toItem": "36-22-17",
+        "confidence": 0.915,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G073",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "36-11-08",
+      "relief": 10,
+      "page": 367,
+      "pageLabel": "36-12",
+      "phrase": "Speedbrakes",
+      "context": "provided: a) BMC 1 is operative, b) Associated BLEED pb-sw is set to OFF, c) Associated PACK pb-sw is set to OFF, d) X-BLEED selector is set to SHUT, e) Aircraft is not operated in known or forecast icing conditions, f) Airplane remains at or below FL 370, and g) Speedbrakes are operative.",
+      "linker": {
+        "toItem": "27-92-01",
+        "confidence": 0.761,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G074",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "28-28-04",
+      "relief": 2,
+      "page": 222,
+      "pageLabel": "28-17",
+      "phrase": "center tank fuel quantity indications on ECAM FUEL page",
+      "context": "(O) May be inoperative closed provided: a) Manual transfer from ACT(s) to center tank is verified to operate normally, and b) ACT(s) and center tank fuel quantity indications on ECAM FUEL page are operative.",
+      "linker": {
+        "toItem": "28-40-06",
+        "confidence": 0.69,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G075",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "28-40-06",
+      "relief": 3,
+      "page": 232,
+      "pageLabel": "28-27",
+      "phrase": "APU",
+      "context": "(M)(O) May be inoperative provided: a) Valve is secured closed, and b) APU is considered inoperative.",
+      "linker": {
+        "toItem": "49-10-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G076",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "32-42-03",
+      "relief": 3,
+      "page": 292,
+      "pageLabel": "32-6",
+      "phrase": "Brake pressure indicators",
+      "context": "E21327307 or P/N E21327308 is not installed, b) Alternate brake system is verified to operate normally before each departure, c) Brake pressure indicators operate normally, d) Affected channel/system is deactivated, e) Prior to each flight, the CFDS does not indicate an L/G SYS DISAGREE caution,",
+      "linker": {
+        "toItem": "32-44-03",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G077",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "21-26-02",
+      "relief": 3,
+      "page": 33,
+      "pageLabel": "21-5",
+      "phrase": "packs",
+      "context": "(M)(O) May be inoperative provided: a) Blower fan operates normally, b) EXTRACT pb-sw is set at OVRD, c) Both packs are operative, d) Air conditioning inlet valve is secured open, e) Outside air temperature (OAT) and time on ground with electrical power on are limited as follows: OAT<38°C – No",
+      "linker": {
+        "toItem": "21-52-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G078",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "27-64-01",
+      "relief": 5,
+      "page": 183,
+      "pageLabel": "27-12",
+      "phrase": "SFCS 2 flap channel",
+      "context": "4 may be inoperative in the retracted position provided: a) SECs associated with operative spoilers operate normally, b) TR 1 and TR 2 operate normally, c) DC Tie Contactor 1 is verified closed before departure, d) SFCS 2 flap channel operates normally, and e) AFM performance penalties are applied.",
+      "linker": {
+        "toItem": "27-51-01",
+        "confidence": 0.625,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G079",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "27-51-01",
+      "relief": 2,
+      "page": 179,
+      "pageLabel": "27-8",
+      "phrase": "RA systems",
+      "context": "confirmed by tests before each departure, c) Electrical supply to SFCC 2 flap channel is inhibited, d) ELAC, SEC, ADIRS, LGCIU, FAC, and RA systems operate normally, e) Spoilers surfaces 2 and 4 operate normally, f) The minimum idle on ground function is considered inoperative, and g) The OAT is",
+      "linker": {
+        "toItem": "34-42-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G080",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "21-10-02",
+      "relief": 1,
+      "page": 30,
+      "pageLabel": "21-13",
+      "phrase": "ALTN control modes",
+      "context": "May be inoperative provided AUTO and ALTN control modes operate normally.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G081",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "34-48-01",
+      "relief": 3,
+      "page": 338,
+      "pageLabel": "34-22",
+      "phrase": "GPWS",
+      "context": "May be inoperative provided: a) GPWS is considered inoperative, and b) Repairs are made within 2 flight-days.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G082",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "32-42-03",
+      "relief": 2,
+      "page": 291,
+      "pageLabel": "32-5",
+      "phrase": "Channel 2/System 2",
+      "context": "c) The affected channel/system is deactivated, d) Prior to each flight, the CFDS does not indicate an L/G SYS DISAGREE caution, e) Channel 2/System 2 is operative, f) The AUTO/BRK (LO, MED, MAX) pb-sw DECEL lights and the AUTO/BRK (LO, MED, MAX) pb-sw ON lights are considered inoperative, and",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G083",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "49-10-02",
+      "relief": 2,
+      "page": 388,
+      "pageLabel": "49-2",
+      "phrase": "APU",
+      "context": "May be inoperative closed or partially closed provided APU is considered inoperative.",
+      "linker": {
+        "toItem": "49-10-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G084",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "23-19-01-01",
+      "relief": 1,
+      "page": 107,
+      "pageLabel": "23-22",
+      "phrase": "Audio alerting system",
+      "context": "May be inoperative provided: a) Audio alerting system operates normally, and b) Audio alerting system differentiates between normal and emergency calls.",
+      "linker": {
+        "toItem": "23-19-01-04",
+        "confidence": 0.796,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G085",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "27-94-01",
+      "relief": 11,
+      "page": 203,
+      "pageLabel": "27-32",
+      "phrase": "aileron servo channels",
+      "context": "2 flap channel is operative, d) All aileron servo channels are operative, e) All roll spoilers associated with operative SECs are operative, and f) AFM performance penalties for two pairs of spoilers inoperative are applied.",
+      "linker": {
+        "toItem": "27-14-01",
+        "confidence": 0.812,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G086",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "27-51-01",
+      "relief": 1,
+      "page": 179,
+      "pageLabel": "27-8",
+      "phrase": "RA systems",
+      "context": "SFCC 1 WTBs are confirmed by tests before each departure, c) Electrical supply to SFCC 2 flap channel is inhibited, d) ELAC, SEC, ADIRS, LGCIU, FAC, and RA systems operate normally, e) Spoilers surfaces 2 and 4 operate normally, and f) The minimum idle on ground function is considered inoperative.",
+      "linker": {
+        "toItem": "34-42-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G087",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "26-12-01",
+      "relief": 1,
+      "page": 155,
+      "pageLabel": "26-2",
+      "phrase": "Loop B",
+      "context": "(O) Except for ETOPS beyond 120 minutes, one may be inoperative on each engine provided: a) Associated Loop B is operative, and b) Engine fire test is performed before each departure.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G088",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "22-83-01",
+      "relief": 1,
+      "page": 69,
+      "pageLabel": "22-12",
+      "phrase": "FMGC 2",
+      "context": "(M)(O) Except for ETOPS, may be inoperative provided: a) FMGC 1 is deactivated, b) FMGC 2 is operative, c) Alternate procedures are established and used, d) Associated Autopilot and Flight Director are considered inoperative, e) Associated ILS DME displayed on PFD is considered inoperative.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G089",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "32-13-02-01",
+      "relief": 1,
+      "page": 231,
+      "pageLabel": "32-4",
+      "phrase": "flight deck brake pressure indicator",
+      "context": "May be inoperative provided flight deck brake pressure indicator operates normally.",
+      "linker": {
+        "toItem": "32-13-01-02",
+        "confidence": 0.712,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G090",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "21-26-02",
+      "relief": 2,
+      "page": 32,
+      "pageLabel": "21-4",
+      "phrase": "packs",
+      "context": "(M)(O) May be inoperative provided: a) Blower fan operates normally, b) EXTRACT pb-sw is set at OVRD, c) Both packs are operative, d) Air conditioning inlet valve is verified open prior to each flight, and e) Outside air temperature (OAT) and time on ground with electrical power on are limited as",
+      "linker": {
+        "toItem": "21-52-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G091",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "80-03-03",
+      "relief": 1,
+      "page": 332,
+      "pageLabel": "80-2",
+      "phrase": "start valve indication",
+      "context": "(M)(O) Except for ETOPS, one may be inoperative provided: a) Associated start valve indication operates normally, and b) Manual override start procedures are used.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G092",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "28-15-01",
+      "relief": 1,
+      "page": 188,
+      "pageLabel": "28-10",
+      "phrase": "boost pumps",
+      "context": "(M)(O) May be inoperative provided both boost pumps operate normally when tank is fueled.",
+      "linker": {
+        "toItem": "28-02",
+        "confidence": 0.924,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G093",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "23-19-02-03",
+      "relief": 1,
+      "page": 111,
+      "pageLabel": "23-26",
+      "phrase": "Courier/supernumerary address system",
+      "context": "(O) May be inoperative provided: a) Courier/supernumerary address system operates normally, and b) Alternate procedures are established and used.",
+      "linker": {
+        "toItem": "23-02-02",
+        "confidence": 0.914,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G094",
+      "split": "dev",
+      "typeId": "B737NG",
+      "fromItem": "21-14-03",
+      "relief": 1,
+      "page": 37,
+      "pageLabel": "21-20",
+      "phrase": "Manual mode",
+      "context": "(M)(O) One may be inoperative provided: a) Manual mode operates normally, b) Inoperative controller is deactivated, and c) For airplanes with auxiliary fuel bleed air pressurization system installed, is verified to be operational before each departure if the auxiliary fuel tank system is required",
+      "linker": {
+        "toItem": "21-14-04-01",
+        "confidence": 0.822,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G095",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "36-22-18",
+      "relief": 1,
+      "page": 377,
+      "pageLabel": "36-22",
+      "phrase": "BMC 1",
+      "context": "(M)(O) May be inoperative provided: a) AIR APU BLEED LEAK caution is confirmed to be false by troubleshooting, b) APU leak detection loop is deactivated, c) APU check valve is removed and replaced by a blanking cap, d) APU air supply system is considered inoperative, and e) BMC 1 is operative.",
+      "linker": {
+        "toItem": "36-11-08",
+        "confidence": 0.805,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G096",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "21-26-05",
+      "relief": 1,
+      "page": 34,
+      "pageLabel": "21-6",
+      "phrase": "packs",
+      "context": "(M)(O) May be inoperative provided: a) Valve is secured closed, b) Air conditioning inlet valve is verified open before each flight, c) Both packs are operative, and d) AEVC test is performed before each flight.",
+      "linker": {
+        "toItem": "21-52-01",
+        "confidence": 1,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G097",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "34-10-02",
+      "relief": 4,
+      "page": 325,
+      "pageLabel": "34-9",
+      "phrase": "MCDU 2",
+      "context": "May be inoperative provided MCDU 1 and MCDU 2 operate normally.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G098",
+      "split": "dev",
+      "typeId": "A320CEO",
+      "fromItem": "32-60-01",
+      "relief": 1,
+      "page": 301,
+      "pageLabel": "32-15",
+      "phrase": "Upper and lower ECAM display units",
+      "context": "(O) May be inoperative provided: a) Both landing gear position indications (on ECAM wheel page) for all three landing gear operate normally, and b) Upper and lower ECAM display units operate normally.",
+      "linker": {
+        "toItem": "74-31-02",
+        "confidence": 0.785,
+        "linked": true
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G099",
+      "split": "test",
+      "typeId": "B737NG",
+      "fromItem": "33-15-01",
+      "relief": 1,
+      "page": 246,
+      "pageLabel": "33-11",
+      "phrase": "Forward entrance door light",
+      "context": "Lights may be inoperative in cargo areas provided: a) No persons occupy that area, and b) Forward entrance door light operates normally at all times.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    },
+    {
+      "id": "G100",
+      "split": "test",
+      "typeId": "A320CEO",
+      "fromItem": "21-31-01",
+      "relief": 3,
+      "page": 38,
+      "pageLabel": "21-10",
+      "phrase": "System 1",
+      "context": "(M)(O) May be inoperative provided: a) CPC 2 is deactivated, b) Manual Mode is verified to operate normally, c) Cabin pressure indications are available on ECAM CAB PRESS Page in manual Mode, d) Both FCU channels operate normally, and e) System 1 operates normally.",
+      "linker": {
+        "toItem": null,
+        "confidence": null,
+        "linked": false
+      },
+      "label": null,
+      "labeledBy": "",
+      "note": ""
+    }
+  ]
+}
