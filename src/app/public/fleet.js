@@ -2,16 +2,24 @@
 // Each card carries a small strip of its flights over the window: grey can go, red can't, hatched amber hold.
 import { aircraftStatusChip, dayLabel, dispatchHref, esc, hhmm, keepCaret, pickFlight, rowStatus, seg, shortDay, tailShort, typeShort, vcls, vglyph } from "/common.js";
 import { mountFleetForecast } from "/forecast-view.js";
+import { mountTailboard } from "/tailboard.js";
 
-const f = { view: "schedule", status: "all", type: "all", q: "", forecastFrom: null };
+const f = { view: "board", status: "all", type: "all", q: "", forecastFrom: null };
+let closeBoard;
+
+export function closeFleetBoard() {
+  closeBoard?.();
+  closeBoard = null;
+}
 
 /** schedule = { from, days, rows } from /api/schedule. */
-export function renderFleet(el, schedule, readForecast) {
+export function renderFleet(el, schedule, readForecast, ui) {
+  closeFleetBoard();
   const head = (sub) => `<header class="pg-head"><h1>Fleet</h1><p class="pg-sub">${sub}</p></header>`;
   if (!schedule) return void (el.innerHTML = head("Loading…"));
   if (schedule.error) return void (el.innerHTML = head(esc(schedule.error)));
-  const views = seg("view", "Fleet view", f.view, [["schedule", "Schedule"], ["forecast", "7-day forecast"]]);
-  const again = () => renderFleet(el, schedule, readForecast);
+  const views = seg("view", "Fleet view", f.view, [["board", "Rotation board"], ["schedule", "Aircraft cards"], ["forecast", "7-day forecast"]]);
+  const again = () => renderFleet(el, schedule, readForecast, ui);
   const bindFilters = () => {
     for (const b of el.querySelectorAll("[data-f]"))
       b.addEventListener("click", () => {
@@ -20,6 +28,12 @@ export function renderFleet(el, schedule, readForecast) {
         el.querySelector(`[data-f="${b.dataset.f}"][data-v="${b.dataset.v}"]`)?.focus({ preventScroll: true });
       });
   };
+  if (f.view === "board") {
+    el.innerHTML = `${head(`${schedule.rows.length} aircraft · Select a tail or a flight to inspect its defects and find a swap.`)}<div class="filters">${views}</div><section class="tailboard" aria-label="Fleet rotation board"></section>`;
+    bindFilters();
+    closeBoard = mountTailboard(el.querySelector(".tailboard"), schedule, ui);
+    return;
+  }
   if (f.view === "forecast") {
     el.innerHTML = `${head("Daily dispatch verdicts and deferrals coming due.")}<div class="filters">${views}</div><section class="fleet-forecast"></section>`;
     bindFilters();

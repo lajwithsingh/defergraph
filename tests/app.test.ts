@@ -111,6 +111,7 @@ describe("dispatch app", () => {
   it("serves the landing page and links it to the board", async () => {
     const html = await (await fetch(base + "/")).text();
     expect(html).toContain('href="/app#/flights"');
+    expect(html).toContain('href="/app#/fleet"');
     const board = await fetch(base + "/app");
     expect(board.status).toBe(200);
     const shell = await board.text();
@@ -120,7 +121,7 @@ describe("dispatch app", () => {
   });
 
   it("serves the dispatch board modules and both graph renderers", async () => {
-    const modules = ["/app.js", "/common.js", "/flights.js", "/fleet.js", "/story.js", "/stage.js", "/hologram.js", "/aircraft-mesh.js", "/wires.js", "/cascade-view.js"];
+    const modules = ["/app.js", "/common.js", "/flights.js", "/fleet.js", "/tailboard.js", "/story.js", "/stage.js", "/hologram.js", "/aircraft-mesh.js", "/wires.js", "/cascade-view.js"];
     const scripts = (
       await Promise.all(
         modules.map(async (f) => {

@@ -463,6 +463,29 @@ body[data-mode="story"] .toast small { color: #8b8f93; }
 .sv-pane.pane-summary { padding: 0; }
 .pane-summary .sv-hero { margin: 0; border-radius: inherit; }
 .fleet-decisions a { color: var(--text); text-underline-offset: 3px; }
+.tb-scroll { max-width: 100%; overflow: auto; border-block: 1px solid var(--line); }
+.tb-grid { min-width: 700px; }
+.tb-days, .tb-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: stretch; }
+.tb-days, .tb-ac small, .tb-options small { font-size: 12px; color: var(--muted); }
+.tb-days > div { display: grid; grid-template-columns: repeat(var(--days), 1fr); }
+.tb-days b, .tb-days span { padding: 6px; }
+.tb-row { border-top: 1px solid var(--line); }
+.tb-ac { position: sticky; left: 0; z-index: 2; display: grid; background: var(--bg); color: var(--text); text-align: left; border: 0; padding: 4px 6px; }
+.tb-track { position: relative; min-height: 38px; background: linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / calc(100% / var(--days)) 100%; }
+.tb-leg { position: absolute; top: 7px; height: 24px; min-width: 5px; padding: 0; border: 1px solid var(--line-2); border-radius: 2px; overflow: hidden; white-space: nowrap; font: 500 11px var(--font-mono); color: var(--text); background: var(--panel-2); }
+.tb-leg.nogo { background: var(--sv-bad-bg); border-color: var(--sv-bad); color: var(--sv-bad); }
+.tb-leg.hold { background: var(--sv-warn-bg); border-color: var(--sv-warn); color: var(--sv-warn); }
+.tb-leg.flown, .tb-leg.ghost { opacity: .45; }
+.tb-leg.moved { z-index: 1; border: 2px dashed currentColor; }
+.tb-leg[aria-pressed="true"], .tb-leg:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.tb-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.tb-detail section { min-width: 0; }
+.tb-detail h2 { font-size: 20px; }
+.tb-plane { position: relative; height: 220px; }
+.tb-defects { padding-inline-start: 18px; font-size: 13px; }
+.tb-option { display: grid; justify-items: start; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); }
+.tb-detail .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 700px) { .tb-detail { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 .engineer-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
 .engineer-scroll .chain { display: block; max-width: none; }
 .engineer-scroll .cnode:focus-visible rect { stroke: var(--text); stroke-width: 2; }

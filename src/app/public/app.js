@@ -1,7 +1,7 @@
 // DeferGraph dispatch board. Plain ES module, no build step.
 // The address holds the selected Flights, Fleet, Dispatch or Decisions page.
 import { aircraftStatusChip, assetUrl, dispatchHref, esc, pickFlight, rowStatus, tailShort, vcls, vglyph, vword, hhmm, dayLabel } from "/common.js";
-import { renderFleet } from "/fleet.js";
+import { closeFleetBoard, renderFleet } from "/fleet.js";
 import { filteredFlightIds, impactedCount, renderFlights } from "/flights.js";
 import { TABS, renderStory, selectTab, toast } from "/story.js";
 import { mountAssistant } from "/assistant.js";
@@ -119,14 +119,14 @@ function loadSchedule() {
 }
 const rowOf = (aircraftId) => state.schedule?.rows?.find((r) => r.aircraftId === aircraftId);
 const renderFleetPage = () => renderFleet($("#page-fleet"), state.schedule,
-  (from, signal) => api(`/api/forecast?${new URLSearchParams({ from, days: "7" })}`, undefined, signal));
+  (from, signal) => api(`/api/forecast?${new URLSearchParams({ from, days: "7" })}`, undefined, signal), storyUi);
 
 // ---------- routing ----------
 
 function parseRoute() {
   const [raw, query] = location.hash.replace(/^#\/?/, "").split("?", 2);
   const parts = raw.split("/").map((p) => decodeURIComponent(p));
-  if (parts[0] === "fleet") return { page: "fleet" };
+  if (!parts[0] || parts[0] === "fleet") return { page: "fleet" };
   if (parts[0] === "decisions") return { page: "decisions" };
   if (parts[0] === "dispatch") return { page: "dispatch", aircraftId: parts[1] || null, flightId: parts[2] || null,
     tab: parts[3] || null, nodeId: new URLSearchParams(query).get("node") };
@@ -140,6 +140,7 @@ const replaceRoute = (hash) => history.replaceState(null, "", hash);
 
 async function route() {
   const r = parseRoute();
+  if (state.page === "fleet" && r.page !== "fleet") closeFleetBoard();
   state.page = r.page;
   if (r.page !== "dispatch") state.from = r.page;
   for (const p of document.querySelectorAll(".page")) p.hidden = p.id !== `page-${r.page}`;
@@ -290,8 +291,8 @@ function renderPicker(note) {
 
 const storyUi = {
   openLightbox: (src, caption) => openLightbox(src, caption),
-  defects: (aircraftId) => api(`/api/defects/${encodeURIComponent(aircraftId)}`),
-  swaps: (flightId) => api(`/api/swaps/${encodeURIComponent(flightId)}`),
+  defects: (aircraftId, signal) => api(`/api/defects/${encodeURIComponent(aircraftId)}`, undefined, signal),
+  swaps: (flightId, signal) => api(`/api/swaps/${encodeURIComponent(flightId)}`, undefined, signal),
   recovery: (flightId, inspect) => api(`/api/recovery/${encodeURIComponent(flightId)}${inspect ? `?${new URLSearchParams(inspect)}` : ""}`),
   openAssistant: (from) => assistant.open({ key: "flight", from }),
   rehearse: (changes) => api("/api/rehearse", { flightId: state.flightId, defer: [], ...changes }),
