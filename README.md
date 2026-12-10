@@ -183,6 +183,21 @@ Versions used by a fresh install are locked in [package-lock.json](package-lock.
 | `SEARCH ... FULLTEXT INDEX` and `SEARCH ... VECTOR INDEX` with rank fusion | [Search and MEL candidate ranking](src/engine.ts) · [Index definitions](schema/schema.cypher) |
 | `relate serve --read-only=live` and query API | [Live follower](src/live.ts) · [Follower parity tests](tests/parity.test.ts) |
 | `relate clone`, portable release, read-only CLI inspection and SHA-256 manifest | [Release CLI](src/cli/release.ts) · [Judge replay](tools/judge-check.ts) |
+| `relate pull` and `relate push` over Neo4j Query API v2 | Seed a shared reference, pull one aircraft type for offline scheduling and send a single explicitly approved decision with its citations. [Transfer commands](src/cli/aura.ts) · [Scope and payload](src/aura.ts) |
+
+### Optional Aura reference and offline sandbox
+
+Judges can use the shipped release without an account. For a shared reference, use a dedicated Neo4j database and the Relate 1.4.0 CLI. Supply its Query API URI, username and password using the names in [.env.example](.env.example).
+
+```sh
+npm run mmel
+npm run aura:seed
+npm run aura:pull -- --type B737NG
+```
+
+Seed merges both aircraft families' MMELs, reliefs, dependencies, aircraft, airports and shared reference nodes. Pull copies the chosen reference slice into a new `build/store`, adds the fictional local schedule, write-ups and deferrals, evaluates a flight, rehearses the tail swap and verifies rollback. Choose `--type A320CEO` for the Airbus slice. If the working store already exists, supply a new destination such as `--store build/boeing-station`. The pull only installs a successfully checked sandbox.
+
+To return a decision, save it through the local `record_decision` MCP tool on the same store, review its verdict, subject and cited IDs, and select its ID explicitly. For example, `npm run aura:push-decision -- --store build/boeing-station --approve DEC-0001` sends one `DispatchDecision` with its saved citation paths. Repeated pushes of the same record use the same content-derived key. All three commands skip cleanly without credentials. A loopback Query API integration exercised the native transfers, rollback and repeat decision push. Hosted Aura verification remains pending.
 | Custom domain MCP tools over the embedded store, with a read-only Cypher escape hatch | [Tool schemas](src/agent/tools.ts) · [MCP server](src/mcp/server.ts) |
 
 [Relate documentation](https://relatedb.ai/docs/) · [Storage layouts](https://relatedb.ai/docs/guides/storage/choose-a-store-layout/) · [Cypher search](https://relatedb.ai/docs/reference/cypher/search/)
@@ -564,7 +579,7 @@ Use the live query endpoint on your local machine. The release command uses `rel
 | `npm run live:check` | Receipt and timing of a new committed decision through the native Relate read-only follower. Requires the Relate CLI. |
 | `npm run timing` and `npm run verify` | Generate environment-specific timing and verification reports. Run from the repository root. |
 
-On December 10, 2026, `npm run check` passed **176 tests across 17 files** on Windows with the Relate CLI available. Type checking passed and the full-data graph validator reported zero errors. The CI definition also includes platform jobs and a Linux container smoke test. [CI](.github/workflows/ci.yml) · [Test suites](tests/) · [Timing report](docs/timing.md) · [Earlier verification report](docs/verify.md)
+On December 10, 2026, `npm run check` passed **181 tests across 18 files** on Windows with the Relate CLI available. Type checking passed and the full-data graph validator reported zero errors. The CI definition also includes platform jobs and a Linux container smoke test. [CI](.github/workflows/ci.yml) · [Test suites](tests/) · [Timing report](docs/timing.md) · [Earlier verification report](docs/verify.md)
 
 | Symptom | Check |
 |---|---|
