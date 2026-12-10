@@ -1,10 +1,4 @@
-/*
- * Design tokens, after the Palantir DESIGN.md (VoltAgent/awesome-design-md), look only:
- * one sans for everything (Inter, the file's substitute for its proprietary Alliance) with display
- * tracking crashed to about -5% of size, a mono for technical captions, a single ink-to-silver grey
- * ladder, 2–4px corners, hairlines and background contrast instead of shadows.
- * The page tokens live in story.css; these are the dark surface's.
- */
+/* Dark surfaces. Visual reference: the Palantir entry in VoltAgent/awesome-design-md. */
 :root {
   --font-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;

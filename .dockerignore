@@ -5,6 +5,7 @@ build/*
 !build/models/
 !build/embeddings-cache.bin
 handoff/
+competition/
 .claude/
 DESIGN.md
 IMPLEMENTATION.md

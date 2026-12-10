@@ -1,8 +1,4 @@
-/*
- * The dispatch page, after the Palantir DESIGN.md in VoltAgent/awesome-design-md (look only, no brand marks):
- * white canvas with one near-black tactical band, a single grey ladder, 2–4px corners, hairlines and
- * background contrast instead of shadows, and colour only as status markers.
- */
+/* Dispatch view. Visual reference: the Palantir entry in VoltAgent/awesome-design-md. */
 
 .story[hidden], .layout[hidden] { display: none; }
 

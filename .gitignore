@@ -5,12 +5,15 @@ build/*
 !build/embeddings-cache.bin
 *.log
 .env
+.env.*
+!.env.example
 # MMEL PDFs, page images and extracted text are rebuilt by `npm run mmel` (see README, Sources).
 sources/pdf/
 sources/pages/
 sources/extracted/
 
 # Internal development notes
+/.claude/
 /DESIGN.md
 /docs/plan.md
 IMPLEMENTATION.md
@@ -21,3 +24,4 @@ IMPLEMENTATION.md
 
 # Notes and data for other work, not part of DeferGraph
 handoff/
+/competition/

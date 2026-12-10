@@ -50,12 +50,7 @@ The pilot has six cases for each aircraft type:
 | `expiry` | 2 | NO_GO | The rectification interval has run out by `asOf` |
 | `control` | 4 | GO | A single modeled deferral meets the conditions assumed in the control |
 
-The pilot uses synthetic schedules and cites draft MMEL pages. For expanded coverage, add cases drawn from public reports and record independent reviewers. Write the expected outcome and its source basis before running DeferGraph on a new case.
-
-If the engine and the key disagree before freeze, find out which is wrong:
-
-- If the key is wrong, fix it and log the page evidence in [`CHANGELOG.md`](CHANGELOG.md).
-- If the engine is wrong, log it in `docs/BUGS.md`. Never change a key to match the engine.
+The pilot uses synthetic schedules and cites draft MMEL pages. Its expected outcomes were recorded before running the methods. The separate [ASRS holdout](holdout-asrs/README.md) evaluates reporter-attributed restrictions. Source-backed corrections to pilot keys belong in the [benchmark changelog](CHANGELOG.md).
 
 ## Methods
 

@@ -1,75 +1,55 @@
-# Curated items mapped to the real MMEL
+# Curated MMEL equipment mappings
 
-Sources (downloaded 2026-11-28, kept locally in `sources/pdf/`, not committed):
+The dispatch simulator connects each curated MMEL item to the installed equipment it governs through a `GOVERNS` relationship. For example, Boeing item `24-01-02` governs both engine generators. The item ID in the graph is `B737NG/24-01-02`. It resolves to the same record from the fleet board, MCP tools and the benchmark.
 
-| Type | File | Origin | SHA-256 |
-|---|---|---|---|
-| B737NG | `B737_MMEL_Rev_63_Draft_02_10_2026.pdf` (332 pages) | boeing.com, Rev 63 draft for FAA review | `48d2fb3b…a562039` |
-| A320CEO | `MMEL_A-320_Rev_31_Draft.pdf` (452 pages; pages print "Revision 30, 03/03/2023") | faa.gov draft documents | `a444ab81…a8c28` |
+The tables show the category and installed and required counts for the configuration encoded in the fictional fleet. A source item can contain several relief variants and further conditions. With the full data loaded, `HAS_RELIEF` exposes the variants and `SELECTED_RELIEF` identifies a matching source row when available. Consult its remarks and cited page when inspecting a result. [Publisher documents and checksums](../tools/mmel-documents.ts) · [Relief matching](../src/mmel.ts)
 
-Both are drafts, not signed FAA-approved revisions.
-
-Extraction (`tools/extract-mmel.ts`): 737 = 921 items / 1,218 relief rows (860 / 1,128 after
-dropping 737 Classic-only rows); A320 = 597 items / 1,741 relief rows (588 / 1,567 after
-dropping A320neo-only rows).
+| Aircraft family | Source used by the simulator |
+| --- | --- |
+| Boeing 737NG | B-737 MMEL Revision 63 draft, February 10, 2026 |
+| Airbus A320ceo | A320-family MMEL Revision 31 draft, with table pages bearing Revision 30 |
 
 ## Boeing 737NG
 
-The real 737 MMEL numbers items as chapter + sequence (`49-01`, `21-01-01-01`), not
-`49-11-01`. Every curated number below changes.
+| MMEL item | Modeled equipment | Category | Installed | Required | Governed system IDs |
+| --- | --- | --- | ---: | ---: | --- |
+| 21-01-01-01 | Air conditioning packs (all-passenger configuration) | C | 2 | 1 | `PACK-L`, `PACK-R` |
+| 24-01-02 | Engine driven generator systems | B | 2 | 1 | `IDG-1`, `IDG-2` |
+| 24-02 | APU generator system | C | 1 | 0 | `APU-GEN` |
+| 49-01 | Auxiliary power unit (APU) | C | 1 | 0 | `APU` |
+| 36-05-02 | Engine bleed air shutoff valves (PRSOV) | C | 2 | 1 | `ENG1-BLEED`, `ENG2-BLEED` |
+| 36-01-03 | Manifold isolation shutoff valve | C | 1 | 0 | `ISOL-VALVE` |
+| 22-01 | Autopilot systems | C | 2 | 1 | `AP-A`, `AP-B` |
+| 78-01-03 | Thrust reverser systems | C | 2 | 1 | `TR-1`, `TR-2` |
+| 32-02-02 | Antiskid system | C | 1 | 0 | `ANTISKID` |
+| 30-01 | Wing anti-ice valves | C | 2 | 0 | `WING-AI-L`, `WING-AI-R` |
+| 30-03-03 | Engine and nose cowl anti-ice valves | C | 2 | 1 | `ENG1-AI`, `ENG2-AI` |
+| 28-02 | Fuel boost pumps (center tank) | C | 2 | 1 | `FUEL-CTR-L`, `FUEL-CTR-R` |
+| 34-18 | ATC transponders and automatic altitude reporting | D | 2 | 1 | `XPDR-1`, `XPDR-2` |
+| 34-15-01 | Weather radar | C | 1 | 0 | `WXR` |
+| 34-40 | Traffic collision avoidance system (TCAS) | C | 1 | 0 | `TCAS` |
 
-| Curated (invented) | Real item | Real cat / inst / req | Difference |
-|---|---|---|---|
-| 21-51-01 Packs | 21-01-01-01 Packs, all-passenger | C 2/1 | Except for ETOPS; FL 250 limit |
-| 24-21-01 IDGs | 24-01-02 Engine Driven Generator Systems (-600/-700/-800/-900) | **B** 2/1 | category was C |
-| 24-22-01 APU generator | 24-02 APU Generator System | C 1/0 | matches |
-| 49-11-01 APU | 49-01 Auxiliary Power Unit (options A, B) | C 1/0 | Except for ETOPS |
-| 36-11-01 Engine bleeds | 36-05-02 Engine Bleed Air Shutoff Valves (PRSOV) | C 2/1 | matches |
-| 36-13-01 Isolation valve | 36-01-03 Manifold Isolation Shutoff Valve | C 1/0 | matches |
-| 36-12-01 APU bleed valve | not found yet | | |
-| 29-11-01 Electric hydraulic pumps | not found yet | | |
-| 22-11-01 Autopilots | 22-01 Autopilot Systems | C -/1, B -/0 | installed is variable |
-| 78-31-01 Thrust reversers | 78-01-03 Thrust Reverser Systems (-600 and later) | C 2/1 | matches |
-| 32-42-01 Antiskid | 32-02-02 Antiskid System (-600 and later) | **C** 1/0 | category was B |
-| 30-11-01 Wing anti-ice | 30-01 Wing Anti-Ice Valves | C **2/0** | two valves, not one system |
-| (none) Engine cowl anti-ice | 30-03-03 Engine and Nose Cowl Anti-Ice Valves | C 2/1 | new |
-| 28-22-01 Main tank boost pumps | not confirmed (28-03-01 is the LOW light) | | |
-| 28-22-02 Center tank pumps | 28-02 Fuel Boost Pumps (Center Tank) | C 2/1, C 2/0 | |
-| 34-11-01 ADIRUs | not found yet | | |
-| 34-52-01 Transponders | 34-18 ATC Transponders and Altitude Reporting | **B 2/0, D 2/1** | categories differ |
-| 34-43-01 Weather radar | 34-15-01 Weather Radar with windshear detection | B/C/D, variable | several reliefs |
-| 34-45-01 TCAS | 34-40 TCAS | **B/C**, variable | was category A |
-| 25-31-01 Coffee maker | none in this MMEL | | drop |
-| 38-11-01 Lavatory water heater | none in this MMEL | | drop |
+[Aircraft model and curated remarks](../data/types/b737ng.json)
 
 ## Airbus A320ceo
 
-The A320 numbers already followed the real scheme, and most items exist.
+| MMEL item | Modeled equipment | Category | Installed | Required | Governed system IDs |
+| --- | --- | --- | ---: | ---: | --- |
+| 21-52-01 | Packs | C | 2 | 1 | `PACK-1`, `PACK-2` |
+| 24-20-01 | Engine driven generator channel (IDG, GCU, line contactor) | B | 2 | 1 | `GEN-1`, `GEN-2` |
+| 24-20-02 | APU generator channel | C | 1 | 0 | `APU-GEN` |
+| 49-10-01 | APU system | C | 1 | 0 | `APU` |
+| 36-11-01 | Bleed air supply systems | C | 2 | 1 | `ENG1-BLEED`, `ENG2-BLEED` |
+| 36-12-02 | APU bleed valve | C | 1 | 0 | `APU-BLEED` |
+| 36-12-04 | Cross bleed valve | C | 1 | 0 | `XBLEED` |
+| 22-10-01 | Autopilot systems | C | 2 | 1 | `AP-1`, `AP-2` |
+| 78-30-01 | Thrust reverser systems | C | 2 | 1 | `REV-1`, `REV-2` |
+| 30-11-01 | Wing anti-ice control valves | C | 2 | 0 | `WING-AI-L`, `WING-AI-R` |
+| 30-21-01 | Engine anti-ice valves | C | 2 | 1 | `ENG1-AI`, `ENG2-AI` |
+| 28-21-01 | Wing tank pumps | C | 4 | 3 | `FUEL-L1`, `FUEL-L2`, `FUEL-R1`, `FUEL-R2` |
+| 34-52-01 | ATC transponders | D | 2 | 1 | `XPDR-1`, `XPDR-2` |
+| 34-43-01 | Traffic alert and collision avoidance system | C | 1 | 0 | `TCAS` |
 
-| Curated | Real item | Real cat / inst / req | Difference |
-|---|---|---|---|
-| 21-52-01 Packs | 21-52-01 Packs | C 2/1 (also 2/0) | matches |
-| 24-21-01 Engine generators | 24-20-01 Engine Driven Generator Channel | **B** 2/1 | number and category |
-| 24-22-01 APU generator | 24-20-02 APU Generator Channel | A or C 1/0 | number |
-| 49-10-01 APU | 49-10-01 APU System | C 1/0, A 1/0 | matches; ETOPS rows |
-| 36-11-01 Engine bleeds | 36-11-01 Bleed Air Supply Systems | C 2/1 | matches |
-| 36-12-01 APU bleed valve | 36-12-02 APU Bleed Valve | C 1/0, A 1/0 | number |
-| 36-13-01 Crossbleed valve | not found yet | | |
-| 29-11-01 Yellow EDP | 29-10-01 Engine Driven Pump Depressurization Function | C 2/1 | different item |
-| 29-23-01 PTU | 29-23-01 Power Transfer Unit | **B** 1/0 | category was C |
-| 22-11-01 Autopilots | 22-10-01 Autopilot Systems | C 2/1, B 2/0 | number |
-| 78-30-01 Thrust reversers | 78-30-01 Thrust Reverser Systems | C 2/1 | matches |
-| 30-11-01 Wing anti-ice | 30-11-01 Wing Anti-Ice Control Valves | C 2/1, C 2/0 | two valves |
-| 34-10-01 ADIRUs | 34-10-01 ADIRS | C/A/B 1/0 | different structure |
-| 34-52-01 Transponders | 34-52-01 ATC Transponders | B/D/A, variable | categories differ |
-| 34-41-01 Weather radar | 34-41-01 Weather Radar Systems | B/C/D, variable | several reliefs |
-| 28-21-01, 28-22-01 Fuel pumps | not found yet | | |
-| 34-43-01 TCAS | not found yet | | |
-| 25-31-01, 38-11-01 | none | | drop |
+[Aircraft model and curated remarks](../data/types/a320ceo.json)
 
-## Remark phrases that can become graph edges
-
-Seen in the extracted remarks: "Except for ETOPS" (and "beyond 120 minutes"),
-"flight altitude remains at or below FL 250", "considered inoperative",
-"provided ... operates normally", "repairs are made within N flights / flight-days",
-"(M)" and "(O)" markers, and icing and RVSM restrictions.
+For the full reference beyond these curated items, run `npm run mmel` and build the graph. The evaluation report lists the measured coverage for both families. [Full-data build](../README.md#full-data-build) · [Verified graph counts](judge-verification.md)
