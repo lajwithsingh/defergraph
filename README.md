@@ -394,6 +394,10 @@ Per-item lookup checks each deferral in isolation and returns GO only if each ch
 
 [Scenarios](bench/scenarios/) · [Freeze hash](bench/FROZEN.sha256) · [Per-case results](bench/results/) · [Results table](bench/RESULTS.md) · [Evaluation design](bench/README.md) · [Citation audit](tools/check-bench-citations.ts)
 
+### Real incident reports
+
+We reviewed 33 NASA ASRS reports about combined deferrals or operating restrictions, froze 21 reporter-attributed outcomes and logged 12 exclusions. Only three cases could be replayed with the modeled inputs. Both the graph engine and per-item lookup flagged one and missed two. Both caught a bleed-valve icing restriction and missed a conditional pack/bleed conflict and an antiskid CAT III restriction. Eighteen cases needed equipment, operator procedures or flight conditions outside the model. These AI-encoded voluntary reports have no independent adjudication or GO controls. Reproduce with `npm run bench:asrs` after fetching the MMELs. [Selection, exclusions and result table](bench/holdout-asrs/README.md) · [Frozen inputs](bench/holdout-asrs/cases.json) · [Case results](bench/holdout-asrs/results.json)
+
 ### MMEL equipment-link evaluation
 
 Codex labelled 100 sampled mentions using the pinned draft manuals with the linker's predictions hidden. Eleven mentions lacked a single verifiable target. The frozen test split contains 48 mentions, of which 42 had scorable labels. On these, 21 of 30 proposed links matched the exact labelled ATA item (**70.0% precision**). The linker found 21 of 38 labelled equipment targets (**55.3% recall**). Among its 19 high-confidence links, 14 were correct (**73.7% precision**). The six unresolved test mentions are excluded from all three denominators.
@@ -424,7 +428,7 @@ Publish the review alongside the benchmark.
 
 1. Publish the agreement count, unresolved cases, and rationale for any disagreement alongside the original run and freeze hash. An unresolved case stays unresolved until its source or assumptions can be resolved.
 2. If a key changes, preserve the original comparison, log the source-backed correction in [the benchmark changelog](bench/CHANGELOG.md), record the consenting reviewer, and regenerate the freeze and results as a reviewed revision.
-3. For stronger evidence beyond the pilot, freeze a separate holdout from attributable public case reports. Include cases with interacting deferrals, uncertain links, expiry boundaries, and positive controls. Set review labels before running either method and report the holdout separately.
+3. Independently review the frozen NASA ASRS holdout and add a separately frozen set of positive controls for estimating false alarms.
 4. For independent validation of the equipment links, have a reviewer read the same PDF pages before seeing either the frozen AI labels or the predictions. Publish disagreements alongside the original freeze.
 
 Run the benchmark and citation check with the full MMELs.

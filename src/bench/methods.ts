@@ -72,7 +72,9 @@ function unitFor(conn: Connection, typeId: string, melAta: string, unit?: string
   return row ? str(row.code) : undefined;
 }
 
-function check(conn: Connection, s: Scenario, deferrals: Scenario["deferrals"]): DispatchReport {
+export type DispatchCase = Pick<Scenario, "id" | "typeId" | "deferrals" | "capabilities" | "asOf" | "expected">;
+
+function check(conn: Connection, s: DispatchCase, deferrals: Scenario["deferrals"]): DispatchReport {
   const aircraft = BENCH_AIRCRAFT[s.typeId].id;
   return rehearse(conn, () => {
     deferrals.forEach((d, i) =>
@@ -92,7 +94,7 @@ const blocking = (r: DispatchReport) =>
     .map((f) => `${f.level}:${f.code}`)
     .join(", ");
 
-function result(s: Scenario, answer: Answer | "ERROR", reason: string, ms: number, extra: Partial<ScenarioResult> = {}): ScenarioResult {
+function result(s: DispatchCase, answer: Answer | "ERROR", reason: string, ms: number, extra: Partial<ScenarioResult> = {}): ScenarioResult {
   return { id: s.id, expected: s.expected.verdict, answer, reason, ...score(s.expected.verdict, answer), ms, ...extra };
 }
 
@@ -102,7 +104,7 @@ function timed<T>(fn: () => T): [T, number] {
   return [out, Math.round(performance.now() - t)];
 }
 
-export function runEngine(conn: Connection, s: Scenario): ScenarioResult {
+export function runEngine(conn: Connection, s: DispatchCase): ScenarioResult {
   try {
     const [r, ms] = timed(() => check(conn, s, s.deferrals));
     return result(s, r.verdict, blocking(r) || "every rule passes", ms);
@@ -112,7 +114,7 @@ export function runEngine(conn: Connection, s: Scenario): ScenarioResult {
   }
 }
 
-export function runPerItem(conn: Connection, s: Scenario): ScenarioResult {
+export function runPerItem(conn: Connection, s: DispatchCase): ScenarioResult {
   const t = performance.now();
   let worst: Answer = "GO";
   const reasons: string[] = [];

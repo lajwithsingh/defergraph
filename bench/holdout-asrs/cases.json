@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "author": "Codex (AI), no independent human review",
+  "cases": [
+    {
+      "acn": 1356946,
+      "aircraft": "A319",
+      "month": "2016-05",
+      "deferrals": "Pack disabled by its flow control valve and the opposite engine HP bleed valve deactivated",
+      "conditions": "Taxi for an otherwise standard flight",
+      "outcome": "Crew said the two relief procedures conflicted and returned to the gate.",
+      "expected": "NO_GO",
+      "replay": {
+        "deferrals": [
+          {
+            "melAta": "21-52-01",
+            "unit": "PACK-2"
+          },
+          {
+            "melAta": "36-11-07",
+            "unit": "36-11-07#1"
+          }
+        ],
+        "capabilities": [],
+        "scope": "Use the primary narrative for sides. The synopsis reverses both. Evaluate the deferred pack and opposite valve; temperature-dependent valve procedures are outside the engine."
+      }
+    },
+    {
+      "acn": 1258769,
+      "aircraft": "B737-700",
+      "month": "2015-04",
+      "deferrals": "Engine 2 bleed air shutoff valve inoperative",
+      "conditions": "Dispatcher assessed icing on the LAS arrival",
+      "outcome": "Dispatcher rejected this aircraft for LAS and proposed another destination.",
+      "expected": "NO_GO",
+      "replay": {
+        "deferrals": [
+          {
+            "melAta": "36-05-02",
+            "unit": "ENG2-BLEED"
+          }
+        ],
+        "capabilities": [
+          "KNOWN_ICING"
+        ],
+        "scope": "Use the reporting dispatcher's weather assessment. The prototype has one icing flag and a common B737NG reference."
+      }
+    },
+    {
+      "acn": 1202540,
+      "aircraft": "B737-800",
+      "month": "2014-09",
+      "deferrals": "Both antiskid channels deactivated",
+      "conditions": "Eligibility for CAT III, irrespective of the approach actually flown",
+      "outcome": "Maintenance reporter stated CAT II and III operations were disallowed in this configuration.",
+      "expected": "NO_GO",
+      "replay": {
+        "deferrals": [
+          {
+            "melAta": "32-02-02",
+            "unit": "ANTISKID"
+          }
+        ],
+        "capabilities": [
+          "CAT_IIIA"
+        ],
+        "scope": "The aggregate antiskid system represents both channels unavailable. Test the stated capability only."
+      }
+    },
+    {
+      "acn": 957388,
+      "aircraft": "A320",
+      "month": "2011-06",
+      "deferrals": "Both FMGCs inoperative after incompatible software installation",
+      "conditions": "Original dispatch with both computers unavailable",
+      "outcome": "Pilot said the actual dual failure precluded dispatch.",
+      "expected": "NO_GO",
+      "unsupported": "The extracted reference models one unit in each FMGC relief variant. It cannot stage two distinct affected computers."
+    },
+    {
+      "acn": 839377,
+      "aircraft": "A319",
+      "month": "2009-06",
+      "deferrals": "IR 2 inoperative",
+      "conditions": "Planned FL380 in RVSM airspace",
+      "outcome": "Dispatcher acknowledged the restriction and the flight descended.",
+      "expected": "NO_GO",
+      "unsupported": "No separate IR 2 MEL input distinct from the combined ADIRS item and its many relief variants."
+    },
+    {
+      "acn": 701101,
+      "aircraft": "A320",
+      "month": "2006-06",
+      "deferrals": "ADR 2 deferred and IR 2 inadvertently switched off",
+      "conditions": "Original RVSM capability",
+      "outcome": "Reporter described a revised non-RVSM release and the incorrect additional isolation.",
+      "expected": "NO_GO",
+      "unsupported": "Independent ADR and IR switch positions cannot be selected on one ADIRU."
+    },
+    {
+      "acn": 949742,
+      "aircraft": "A320",
+      "month": "2011-05",
+      "deferrals": "ADR 2 deferred on an aircraft fitted with Litton IRS units",
+      "conditions": "RVSM in icing with ADR 2 off",
+      "outcome": "Pilot reported a corrected placard prohibiting RVSM with ADR 2 off.",
+      "expected": "NO_GO",
+      "unsupported": "Installed IRS manufacturer and switch position are unavailable inputs."
+    },
+    {
+      "acn": 1301720,
+      "aircraft": "A319",
+      "month": "2015-10",
+      "deferrals": "TCAS inoperative",
+      "conditions": "Canadian FIR at RVSM altitude without advance permission",
+      "outcome": "Pilot reported re-dispatch at FL280 after the dispatcher discovered approval was missing.",
+      "expected": "NO_GO",
+      "unsupported": "No jurisdiction-specific ATC permission input."
+    },
+    {
+      "acn": 1099641,
+      "aircraft": "A320",
+      "month": "2013-06",
+      "deferrals": "Overwater survival-equipment deferral listed as 25-61-01A",
+      "conditions": "Gulf of Mexico route beyond permitted shore distance",
+      "outcome": "Dispatcher identified the planned overwater segment as a violation.",
+      "expected": "NO_GO",
+      "unsupported": "No route-distance-from-shore calculation or limited-overwater capability."
+    },
+    {
+      "acn": 1541114,
+      "aircraft": "A320",
+      "month": "2018-05",
+      "deferrals": "Pack 1 pre-cooler overheat with prescribed bleed and pack configuration",
+      "conditions": "Replacement aircraft's planned return to ORD with forecast icing",
+      "outcome": "Captain reported that dispatch refused the replacement aircraft for its return assignment.",
+      "expected": "NO_GO",
+      "unsupported": "No selectable pre-cooler fault with bleed closed, low-flow packs and crossbleed open."
+    },
+    {
+      "acn": 1184004,
+      "aircraft": "A319",
+      "month": "2014-06",
+      "deferrals": "ADR 2 actually inoperative, entered as IR 2",
+      "conditions": "Planned RVSM and flap 1+F takeoff",
+      "outcome": "Pilot reported that the correct deferral prohibited both planned operations.",
+      "expected": "NO_GO",
+      "unsupported": "No distinct ADR 2 variant and takeoff flap setting input."
+    },
+    {
+      "acn": 783915,
+      "aircraft": "A320",
+      "month": "2008-04",
+      "deferrals": "Redacted ATA 34 deferral",
+      "conditions": "RVSM qualification after deferral",
+      "outcome": "Controller reported a required RVSM downgrade was missed and paperwork corrected.",
+      "expected": "NO_GO",
+      "unsupported": "Redaction prevents a reliable equipment mapping."
+    },
+    {
+      "acn": 2378307,
+      "aircraft": "A321",
+      "month": "2026-06",
+      "deferrals": "Recurring engine 1 N2 vibration on restriction MEL",
+      "conditions": "ETOPS eligibility under the existing restriction",
+      "outcome": "Pilot described an existing ETOPS restriction on this aircraft.",
+      "expected": "NO_GO",
+      "unsupported": "No condition for recurrent vibration maintenance history or operator restriction."
+    },
+    {
+      "acn": 2035458,
+      "aircraft": "B737-800",
+      "month": "2023-09",
+      "deferrals": "Right IRS deferred after swapping ADIRUs",
+      "conditions": "CAT III eligibility with the reported right IRS configuration",
+      "outcome": "Pilot reported the aircraft downgraded to CAT I.",
+      "expected": "NO_GO",
+      "unsupported": "No applicable sided B737 IRS deferral linked to the operator's DDG restrictions."
+    },
+    {
+      "acn": 761603,
+      "aircraft": "B737-800",
+      "month": "2007-11",
+      "deferrals": "Left IRS failed",
+      "conditions": "RVSM eligibility on a hypothetical re-dispatch before repair",
+      "outcome": "Pilot said the MEL required non-RVSM operation if re-dispatched in that state.",
+      "expected": "NO_GO",
+      "unsupported": "No applicable sided B737 IRS MEL entry. This is the reported re-dispatch restriction only."
+    },
+    {
+      "acn": 1971383,
+      "aircraft": "A320",
+      "month": "2023-02",
+      "deferrals": "Multiple ventilation MEL entries, including a missing companion item",
+      "conditions": "Blower fault during the required preflight test",
+      "outcome": "Pilot said the fault was prohibited under the active MEL.",
+      "expected": "NO_GO",
+      "unsupported": "Item numbers are redacted and test result and paperwork are not model inputs."
+    },
+    {
+      "acn": 1842138,
+      "aircraft": "A321",
+      "month": "2021-09",
+      "deferrals": "CIDS director deferral, lavatory smoke warning and rudder limiter entry",
+      "conditions": "Original release with recurrent smoke detection faults",
+      "outcome": "First officer reported a misapplied deferral that should have removed the aircraft from service.",
+      "expected": "NO_GO",
+      "unsupported": "Qualified interpretation depends on the recurrent fault history and the specific operator item."
+    },
+    {
+      "acn": 1729854,
+      "aircraft": "A320",
+      "month": "2020-02",
+      "deferrals": "Existing engine 1 HP valve deferral and new IP valve write-up",
+      "conditions": "Two bleed-valve procedures on the same engine",
+      "outcome": "Technician reported that a supervisor identified the wrong MEL and the next crew identified conflicting procedures.",
+      "expected": "NO_GO",
+      "unsupported": "Correct and incorrect MEL numbers are both redacted. The procedure choice cannot be reproduced."
+    },
+    {
+      "acn": 723909,
+      "aircraft": "A320",
+      "month": "2007-01",
+      "deferrals": "Navigation database MEL",
+      "conditions": "ATC equipment coding on the filed plan",
+      "outcome": "Dispatcher reported the original equipment suffix was incorrect and later corrected it.",
+      "expected": "NO_GO",
+      "unsupported": "No ATC flight-plan equipment suffix input."
+    },
+    {
+      "acn": 1575756,
+      "aircraft": "A321",
+      "month": "2018-09",
+      "deferrals": "Unreadable transponder digit",
+      "conditions": "RVSM capability under the reported procedure",
+      "outcome": "Pilot said the crew filed at FL280 to comply with the non-RVSM restriction.",
+      "expected": "NO_GO",
+      "unsupported": "No transponder digit failure or operator-specific procedural configuration. The separate legality question is unresolved."
+    },
+    {
+      "acn": 1603235,
+      "aircraft": "B737-700",
+      "month": "2018-12",
+      "deferrals": "Engine 2 cowl valve locked open, high-stage valve closed and engine 1 PRSOV closed",
+      "conditions": "Revenue operation at FL250 including idle descent",
+      "outcome": "Pilot believed this combination should have been removed from revenue service.",
+      "expected": "NO_GO",
+      "unsupported": "Valve position, throttle-dependent bleed pressure and descent profile are essential and outside the model."
+    }
+  ],
+  "skipped": [
+    {
+      "acn": 1912278,
+      "aircraft": "B737-900",
+      "month": "2022-06",
+      "reason": "Both autopilots deferred on an earlier occasion. Non-RVSM notification and ATC clearance describe a later in-flight failure."
+    },
+    {
+      "acn": 1827710,
+      "aircraft": "A321",
+      "month": "2021-07",
+      "reason": "Captain refused an aircraft with an HP valve fault and forecast icing. Report gives no explicit relief rule or required disposition."
+    },
+    {
+      "acn": 2101456,
+      "aircraft": "A321",
+      "month": "2024-03",
+      "reason": "Captain and dispatch disagreed over the release in icing."
+    },
+    {
+      "acn": 1968148,
+      "aircraft": "A321",
+      "month": "2023-01",
+      "reason": "Second IRU failed after departure. A diversion cannot label the original release."
+    },
+    {
+      "acn": 1320838,
+      "aircraft": "B737-800",
+      "month": "2015-12",
+      "reason": "Generator-out ETOPS flight completed using the APU. Report disputes the fuel allowance, without determining dispatch eligibility."
+    },
+    {
+      "acn": 1855349,
+      "aircraft": "B737-800",
+      "month": "2021-11",
+      "reason": "Fuel gauges deferred and alternate fueling difficult. No clear finding that the final release was prohibited."
+    },
+    {
+      "acn": 1916590,
+      "aircraft": "A319",
+      "month": "2022-07",
+      "reason": "Crew requested a swap after fumes. Report does not establish whether the two deferred APU items prohibited release."
+    },
+    {
+      "acn": 1702430,
+      "aircraft": "B737-800",
+      "month": "2019-11",
+      "reason": "Several fuel-system MELs and an in-flight fuel starvation event. No unequivocal pre-dispatch outcome for the stated combination."
+    },
+    {
+      "acn": 1513063,
+      "aircraft": "B737-700",
+      "month": "2018-01",
+      "reason": "Pilot objected to workload with the valve locked open and explicitly distinguished this concern from whether dispatch was legal."
+    },
+    {
+      "acn": 1954526,
+      "aircraft": "A321",
+      "month": "2022-11",
+      "reason": "The APU was returned to service before the ETOPS departure and failed after takeoff."
+    },
+    {
+      "acn": 848632,
+      "aircraft": "B737-800",
+      "month": "2009-08",
+      "reason": "Crew refusal concerned the duration of hand flying. No explicit determination that the two-autopilot deferral prohibited dispatch."
+    },
+    {
+      "acn": 1897140,
+      "aircraft": "B737-900",
+      "month": "2022-05",
+      "reason": "Single apparently cleared hydraulic indication entry. No second deferral or route/capability constraint identified."
+    }
+  ]
+}

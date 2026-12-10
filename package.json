@@ -30,6 +30,7 @@
     "eval:links": "tsx tools/eval-links.ts",
     "timing": "tsx tools/timing.ts",
     "bench": "tsx src/bench/run.ts bench",
+    "bench:asrs": "tsx src/bench/asrs.ts",
     "bench:llm": "tsx src/bench/run.ts llm",
     "bench:freeze": "tsx src/bench/run.ts freeze",
     "bench:citations": "tsx tools/check-bench-citations.ts",

@@ -1,0 +1,133 @@
+{
+  "hash": "39e5d7a6b19d3bd7721696a1ef2d55fb40310eba0983cd9c9b3397aab98ade30",
+  "summary": {
+    "reviewed": 33,
+    "skipped": 12,
+    "labelled": 21,
+    "unsupported": 18,
+    "replayed": 3,
+    "engine": {
+      "flags": 1,
+      "misses": 2,
+      "errors": 0
+    },
+    "perItem": {
+      "flags": 1,
+      "misses": 2,
+      "errors": 0
+    }
+  },
+  "results": [
+    {
+      "acn": 1356946,
+      "engine": {
+        "verdict": "GO",
+        "classification": "miss",
+        "reason": "every rule passes"
+      },
+      "perItem": {
+        "verdict": "GO",
+        "classification": "miss",
+        "reason": "each item is allowed on its own"
+      }
+    },
+    {
+      "acn": 1258769,
+      "engine": {
+        "verdict": "NO_GO",
+        "classification": "flag",
+        "reason": "NO_GO:CAPABILITY_LOST"
+      },
+      "perItem": {
+        "verdict": "NO_GO",
+        "classification": "flag",
+        "reason": "36-05-02: NO_GO:CAPABILITY_LOST"
+      }
+    },
+    {
+      "acn": 1202540,
+      "engine": {
+        "verdict": "GO",
+        "classification": "miss",
+        "reason": "every rule passes"
+      },
+      "perItem": {
+        "verdict": "GO",
+        "classification": "miss",
+        "reason": "each item is allowed on its own"
+      }
+    },
+    {
+      "acn": 957388,
+      "unsupported": "The extracted reference models one unit in each FMGC relief variant. It cannot stage two distinct affected computers."
+    },
+    {
+      "acn": 839377,
+      "unsupported": "No separate IR 2 MEL input distinct from the combined ADIRS item and its many relief variants."
+    },
+    {
+      "acn": 701101,
+      "unsupported": "Independent ADR and IR switch positions cannot be selected on one ADIRU."
+    },
+    {
+      "acn": 949742,
+      "unsupported": "Installed IRS manufacturer and switch position are unavailable inputs."
+    },
+    {
+      "acn": 1301720,
+      "unsupported": "No jurisdiction-specific ATC permission input."
+    },
+    {
+      "acn": 1099641,
+      "unsupported": "No route-distance-from-shore calculation or limited-overwater capability."
+    },
+    {
+      "acn": 1541114,
+      "unsupported": "No selectable pre-cooler fault with bleed closed, low-flow packs and crossbleed open."
+    },
+    {
+      "acn": 1184004,
+      "unsupported": "No distinct ADR 2 variant and takeoff flap setting input."
+    },
+    {
+      "acn": 783915,
+      "unsupported": "Redaction prevents a reliable equipment mapping."
+    },
+    {
+      "acn": 2378307,
+      "unsupported": "No condition for recurrent vibration maintenance history or operator restriction."
+    },
+    {
+      "acn": 2035458,
+      "unsupported": "No applicable sided B737 IRS deferral linked to the operator's DDG restrictions."
+    },
+    {
+      "acn": 761603,
+      "unsupported": "No applicable sided B737 IRS MEL entry. This is the reported re-dispatch restriction only."
+    },
+    {
+      "acn": 1971383,
+      "unsupported": "Item numbers are redacted and test result and paperwork are not model inputs."
+    },
+    {
+      "acn": 1842138,
+      "unsupported": "Qualified interpretation depends on the recurrent fault history and the specific operator item."
+    },
+    {
+      "acn": 1729854,
+      "unsupported": "Correct and incorrect MEL numbers are both redacted. The procedure choice cannot be reproduced."
+    },
+    {
+      "acn": 723909,
+      "unsupported": "No ATC flight-plan equipment suffix input."
+    },
+    {
+      "acn": 1575756,
+      "unsupported": "No transponder digit failure or operator-specific procedural configuration. The separate legality question is unresolved."
+    },
+    {
+      "acn": 1603235,
+      "unsupported": "Valve position, throttle-dependent bleed pressure and descent profile are essential and outside the model."
+    }
+  ]
+}
