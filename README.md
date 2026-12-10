@@ -394,7 +394,13 @@ Per-item lookup checks each deferral in isolation and returns GO only if each ch
 
 [Scenarios](bench/scenarios/) · [Freeze hash](bench/FROZEN.sha256) · [Per-case results](bench/results/) · [Results table](bench/RESULTS.md) · [Evaluation design](bench/README.md) · [Citation audit](tools/check-bench-citations.ts)
 
-### Strongest evidence upgrade
+### MMEL equipment-link evaluation
+
+Codex labelled 100 sampled mentions using the pinned draft manuals with the linker's predictions hidden. Eleven mentions lacked a single verifiable target. The frozen test split contains 48 mentions, of which 42 had scorable labels. On these, 21 of 30 proposed links matched the exact labelled ATA item (**70.0% precision**). The linker found 21 of 38 labelled equipment targets (**55.3% recall**). Among its 19 high-confidence links, 14 were correct (**73.7% precision**). The six unresolved test mentions are excluded from all three denominators.
+
+These are **AI-labelled** results on a stratified sample of extracted mentions. They measure target selection after extraction. Parent and child item numbers count as distinct targets. Independent human review is pending. Reproduce with the full MMEL extracts and `npm run eval:links -- --split test --no-write`. [Labels and method](data/gold/README.md) · [Freeze](data/gold/FROZEN.sha256) · [Evaluator](tools/eval-links.ts)
+
+### Independent review of the pilot
 
 Share the [blind reviewer packet](bench/REVIEW-PACKET.md) with a dispatcher, maintenance controller, or MEL-qualified reviewer. It contains the 12 cases, direct links to the pinned source pages, and a blank verdict worksheet. Give them the packet by itself so they can record the verdict, controlling source and assumptions before seeing the existing keys or engine outputs.
 
@@ -419,7 +425,7 @@ Publish the review alongside the benchmark.
 1. Publish the agreement count, unresolved cases, and rationale for any disagreement alongside the original run and freeze hash. An unresolved case stays unresolved until its source or assumptions can be resolved.
 2. If a key changes, preserve the original comparison, log the source-backed correction in [the benchmark changelog](bench/CHANGELOG.md), record the consenting reviewer, and regenerate the freeze and results as a reviewed revision.
 3. For stronger evidence beyond the pilot, freeze a separate holdout from attributable public case reports. Include cases with interacting deferrals, uncertain links, expiry boundaries, and positive controls. Set review labels before running either method and report the holdout separately.
-4. For the generated cross-item links, have a reviewer label the seeded sample from `npm run gold:sample` without seeing the resolver's predictions. Freeze the completed labels and report results on the test split with `npm run eval:links -- --split test --no-write`. This is a separate check on the accuracy of extracted relationships. This checkout has no frozen link-review set yet. [Sampling and freeze](tools/gold.ts) · [Link evaluation](tools/eval-links.ts)
+4. For independent validation of the equipment links, have a reviewer read the same PDF pages before seeing either the frozen AI labels or the predictions. Publish disagreements alongside the original freeze.
 
 Run the benchmark and citation check with the full MMELs.
 

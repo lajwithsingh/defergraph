@@ -80,7 +80,8 @@ for (const t of TYPES) {
 }
 
 const gold = readGold().items.filter((i) => i.split === split);
-const scored: Scored[] = gold.map((g) => {
+const unresolved = gold.filter((g) => g.label === "UNVERIFIED");
+const scored: Scored[] = gold.filter((g) => g.label !== "UNVERIFIED").map((g) => {
   const r = match(g, records.get(g.typeId) ?? []);
   return { gold: g, toItem: r?.best?.toItem ?? null, confidence: r?.best?.confidence ?? null, phrase: r?.phrase ?? null };
 });
@@ -136,7 +137,8 @@ const list = (title: string, items: Scored[]) => [`**${title} (${items.length})*
 const block = [
   `## ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · ${split} split · ${sha}`,
   "",
-  `Gold set sha256 \`${frozen.slice(0, 16)}\`, ${scored.length} mentions. Hard link: confidence ≥ ${HARD_CONFIDENCE}.`,
+  `Gold set sha256 \`${frozen.slice(0, 16)}\`. Scored ${scored.length} of ${gold.length} mentions. Hard link: confidence ≥ ${HARD_CONFIDENCE}.`,
+  `Unresolved source labels excluded from metrics (${unresolved.length}): ${unresolved.map((g) => g.id).join(", ") || "none"}.`,
   "",
   ...table,
   "",

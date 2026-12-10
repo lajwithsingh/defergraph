@@ -18,9 +18,9 @@
         "confidence": 0.753,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "UNVERIFIED",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The required instruments are unnamed. Several systems can be connected to the transfer switch."
     },
     {
       "id": "G002",
@@ -37,9 +37,9 @@
         "confidence": 0.868,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "23-04-01-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 92."
     },
     {
       "id": "G003",
@@ -56,9 +56,9 @@
         "confidence": 0.7,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "UNVERIFIED",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The condition requires all hydraulic low-pressure lights. Systems A and B have separate items 29-04 and 29-05 on PDF page 207."
     },
     {
       "id": "G004",
@@ -75,9 +75,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "21-52-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 42."
     },
     {
       "id": "G005",
@@ -94,9 +94,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "28-117",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 204. The printed sequence is 117. The extraction assigned this condition to 28-26."
     },
     {
       "id": "G006",
@@ -113,9 +113,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "21-52-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 42."
     },
     {
       "id": "G007",
@@ -132,9 +132,9 @@
         "confidence": 0.796,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "23-19-01-04",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 109. The failed visual alert is at a flight attendant station in passenger configuration."
     },
     {
       "id": "G008",
@@ -151,9 +151,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "34-10-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 318."
     },
     {
       "id": "G009",
@@ -170,9 +170,9 @@
         "confidence": 0.723,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "21-61-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 52. The condition is in the pre-Mod 30626 relief."
     },
     {
       "id": "G010",
@@ -189,9 +189,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "30-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 211. The source covers several models and requires the physical nose cowl valve."
     },
     {
       "id": "G011",
@@ -208,9 +208,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "22-05-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 79."
     },
     {
       "id": "G012",
@@ -227,9 +227,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "22-10-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 58."
     },
     {
       "id": "G013",
@@ -246,9 +246,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "34-35-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 271."
     },
     {
       "id": "G014",
@@ -265,9 +265,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "49-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 300."
     },
     {
       "id": "G015",
@@ -284,9 +284,9 @@
         "confidence": 0.791,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "32-42-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 290."
     },
     {
       "id": "G016",
@@ -303,9 +303,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "30-05",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 215. The source names the pitot or pitot/static heater and does not identify an individual probe."
     },
     {
       "id": "G017",
@@ -322,9 +322,9 @@
         "confidence": 0.774,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "UNVERIFIED",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The cited row says alternate brake system. The manual has a yellow brake item on PDF p. 297, but the equivalence for this variant is unverified from the cited text."
     },
     {
       "id": "G018",
@@ -341,9 +341,9 @@
         "confidence": 0.855,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "23-19-01-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 107."
     },
     {
       "id": "G019",
@@ -360,9 +360,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "22-81-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 67."
     },
     {
       "id": "G020",
@@ -379,9 +379,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "24-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 119."
     },
     {
       "id": "G021",
@@ -398,9 +398,9 @@
         "confidence": 0.875,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "24-20-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 113."
     },
     {
       "id": "G022",
@@ -417,9 +417,9 @@
         "confidence": 0.761,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "28-01-01-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 179. The condition is in the 01-01 model group."
     },
     {
       "id": "G023",
@@ -436,9 +436,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "UNVERIFIED",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The page prints 'quality indicators' and gives no uniquely identifiable instrument."
     },
     {
       "id": "G024",
@@ -455,9 +455,9 @@
         "confidence": 0.683,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "UNVERIFIED",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "One extracted phrase joins two separate items on page 119: generator drive light (24-03) and temperature indicator (24-04)."
     },
     {
       "id": "G025",
@@ -474,9 +474,9 @@
         "confidence": 0.97,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "28-07",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 185."
     },
     {
       "id": "G026",
@@ -493,9 +493,9 @@
         "confidence": 0.732,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "33-40-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 312."
     },
     {
       "id": "G027",
@@ -512,9 +512,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "79-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 329."
     },
     {
       "id": "G028",
@@ -531,9 +531,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "UNVERIFIED",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The anti-skid indication refers to the entire operative anti-skid function. A unique independent equipment item is unverified."
     },
     {
       "id": "G029",
@@ -550,9 +550,9 @@
         "confidence": 0.786,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "NOT_IN_MMEL",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The manual control function is a condition on the signs' automatic function. There is no separately listed manual control in the sign-system entries."
     },
     {
       "id": "G030",
@@ -569,9 +569,9 @@
         "confidence": 0.751,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "27-19",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 175."
     },
     {
       "id": "G031",
@@ -588,9 +588,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "33-10-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 306. The lighting-system relief explicitly specifies the right dome light and its operability criterion."
     },
     {
       "id": "G032",
@@ -607,9 +607,9 @@
         "confidence": 0.774,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "UNVERIFIED",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The cited row says alternate brake system. The manual has a yellow brake item on PDF p. 297, but the equivalence for this variant is unverified from the cited text."
     },
     {
       "id": "G033",
@@ -626,9 +626,9 @@
         "confidence": 0.883,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "UNVERIFIED",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "This requires the whole avionics ventilation system. Pages 31–37 divide it into fans, valves, a computer and indications."
     },
     {
       "id": "G034",
@@ -645,9 +645,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "NOT_IN_MMEL",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Manual tilt is a condition for automatic tilt control. The radar table gives the automatic control its own entry only."
     },
     {
       "id": "G035",
@@ -664,9 +664,9 @@
         "confidence": 0.771,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "28-01-03-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 181."
     },
     {
       "id": "G036",
@@ -683,9 +683,9 @@
         "confidence": 0.802,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "73-30-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 404. Dedicated fuel-used indication item; individual engine specified by the condition."
     },
     {
       "id": "G037",
@@ -702,9 +702,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "52-30-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 393."
     },
     {
       "id": "G038",
@@ -721,9 +721,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "27-20",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 175."
     },
     {
       "id": "G039",
@@ -740,9 +740,9 @@
         "confidence": 0.93,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "26-08",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 149."
     },
     {
       "id": "G040",
@@ -759,9 +759,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "33-16",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 247. FUEL is a system annunciator on the master caution panel."
     },
     {
       "id": "G041",
@@ -778,9 +778,9 @@
         "confidence": 0.836,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "NOT_EQUIPMENT",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Requested value on the display. The remark allows the selector window to be inoperative."
     },
     {
       "id": "G042",
@@ -797,9 +797,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "NOT_IN_MMEL",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The standby pump must operate. The hydraulic chapter lists standby pressure and quantity lights, with no separate standby pump item."
     },
     {
       "id": "G043",
@@ -816,9 +816,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "33-40-06",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 313."
     },
     {
       "id": "G044",
@@ -835,9 +835,9 @@
         "confidence": 0.7,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "NOT_EQUIPMENT",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The condition is availability of the selected speed value when window lighting is inoperative."
     },
     {
       "id": "G045",
@@ -854,9 +854,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "27-07-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 170. The source variant on page 177 is the -900ER."
     },
     {
       "id": "G046",
@@ -873,9 +873,9 @@
         "confidence": 0.667,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "28-119",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 205. The printed page is the auxiliary fuel test switch relief and the next page lists its tank indicators."
     },
     {
       "id": "G047",
@@ -892,9 +892,9 @@
         "confidence": 0.99,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "21-18-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 52."
     },
     {
       "id": "G048",
@@ -911,9 +911,9 @@
         "confidence": 0.964,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "30-11-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 219."
     },
     {
       "id": "G049",
@@ -930,9 +930,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "30-12",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 220."
     },
     {
       "id": "G050",
@@ -949,9 +949,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "24-56-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 124."
     },
     {
       "id": "G051",
@@ -968,9 +968,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "UNVERIFIED",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The variant covers both A and B pumps; the phrase gives no side. 29-04 and 29-05 are distinct."
     },
     {
       "id": "G052",
@@ -987,9 +987,9 @@
         "confidence": 0.761,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "27-92-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 189."
     },
     {
       "id": "G053",
@@ -1006,9 +1006,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "UNVERIFIED",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "A pair of control surfaces and their operation on SFCC 1 are named together. There is no single target for both."
     },
     {
       "id": "G054",
@@ -1025,9 +1025,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "73-20-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 403."
     },
     {
       "id": "G055",
@@ -1044,9 +1044,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "73-30-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 404."
     },
     {
       "id": "G056",
@@ -1063,9 +1063,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "21-52-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 74."
     },
     {
       "id": "G057",
@@ -1082,9 +1082,9 @@
         "confidence": 0.884,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "UNVERIFIED",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The required APU bleed *system* is broader than the valve in 49-07. The wording does not uniquely narrow it to that valve."
     },
     {
       "id": "G058",
@@ -1101,9 +1101,9 @@
         "confidence": 0.914,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "23-02-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 89."
     },
     {
       "id": "G059",
@@ -1120,9 +1120,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "21-31",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 59."
     },
     {
       "id": "G060",
@@ -1139,9 +1139,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "36-11-08",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 363."
     },
     {
       "id": "G061",
@@ -1158,9 +1158,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "23-28-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 77."
     },
     {
       "id": "G062",
@@ -1177,9 +1177,9 @@
         "confidence": 0.775,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "24-20-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 113."
     },
     {
       "id": "G063",
@@ -1196,9 +1196,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "73-20-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 403."
     },
     {
       "id": "G064",
@@ -1215,9 +1215,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "28-109-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 200. The plural-tanks note is under the aft auxiliary refueling valve. Printed sequence 109-02 differs from sampled source metadata."
     },
     {
       "id": "G065",
@@ -1234,9 +1234,9 @@
         "confidence": 0.886,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "28-03-02-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 184."
     },
     {
       "id": "G066",
@@ -1253,9 +1253,9 @@
         "confidence": 0.761,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "27-92-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 189."
     },
     {
       "id": "G067",
@@ -1272,9 +1272,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "26-10-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 150. The separate cutout switch is the prerequisite for the master light's cutout function."
     },
     {
       "id": "G068",
@@ -1291,9 +1291,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "26-19-01-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 160."
     },
     {
       "id": "G069",
@@ -1310,9 +1310,9 @@
         "confidence": 0.664,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "34-40-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 278. The full source requires the combined TA and RA display on the flying pilot's side."
     },
     {
       "id": "G070",
@@ -1329,9 +1329,9 @@
         "confidence": 0.877,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "32-60-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 302."
     },
     {
       "id": "G071",
@@ -1348,9 +1348,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "NOT_EQUIPMENT",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The selected airspeed readout must remain available with the MCP airspeed window inoperative."
     },
     {
       "id": "G072",
@@ -1367,9 +1367,9 @@
         "confidence": 0.915,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "36-22-17",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 375."
     },
     {
       "id": "G073",
@@ -1386,9 +1386,9 @@
         "confidence": 0.761,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "27-92-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 189."
     },
     {
       "id": "G074",
@@ -1405,9 +1405,9 @@
         "confidence": 0.69,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "28-40-06",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 234."
     },
     {
       "id": "G075",
@@ -1424,9 +1424,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "49-10-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 387."
     },
     {
       "id": "G076",
@@ -1443,9 +1443,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "32-44-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 299."
     },
     {
       "id": "G077",
@@ -1462,9 +1462,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "21-52-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 42."
     },
     {
       "id": "G078",
@@ -1481,9 +1481,9 @@
         "confidence": 0.625,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "27-51-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 179."
     },
     {
       "id": "G079",
@@ -1500,9 +1500,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "34-42-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 334."
     },
     {
       "id": "G080",
@@ -1519,9 +1519,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "21-14-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 37. The digital automatic pressurization modes are the requirement."
     },
     {
       "id": "G081",
@@ -1538,9 +1538,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "34-48-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 338."
     },
     {
       "id": "G082",
@@ -1557,9 +1557,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "32-42-03",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 291."
     },
     {
       "id": "G083",
@@ -1576,9 +1576,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "49-10-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 387."
     },
     {
       "id": "G084",
@@ -1595,9 +1595,9 @@
         "confidence": 0.796,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "23-19-01-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 107. The required flight deck aural alert is the adjacent entry."
     },
     {
       "id": "G085",
@@ -1614,9 +1614,9 @@
         "confidence": 0.812,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "27-14-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 174."
     },
     {
       "id": "G086",
@@ -1633,9 +1633,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "34-42-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 334."
     },
     {
       "id": "G087",
@@ -1652,9 +1652,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "26-12-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 155."
     },
     {
       "id": "G088",
@@ -1671,9 +1671,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "22-83-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 69."
     },
     {
       "id": "G089",
@@ -1690,9 +1690,9 @@
         "confidence": 0.712,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "32-13-02-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 231."
     },
     {
       "id": "G090",
@@ -1709,9 +1709,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "21-52-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 42."
     },
     {
       "id": "G091",
@@ -1728,9 +1728,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "80-01-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 331."
     },
     {
       "id": "G092",
@@ -1747,9 +1747,9 @@
         "confidence": 0.924,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "28-14",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 187. The source specifies a Boeing aft auxiliary tank equipped with boost pumps."
     },
     {
       "id": "G093",
@@ -1766,9 +1766,9 @@
         "confidence": 0.914,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "23-02-02",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 89."
     },
     {
       "id": "G094",
@@ -1785,9 +1785,9 @@
         "confidence": 0.822,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "21-14-04",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 41."
     },
     {
       "id": "G095",
@@ -1804,9 +1804,9 @@
         "confidence": 0.805,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "36-11-08",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 363."
     },
     {
       "id": "G096",
@@ -1823,9 +1823,9 @@
         "confidence": 1,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "21-52-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 42."
     },
     {
       "id": "G097",
@@ -1842,9 +1842,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "22-82-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 69."
     },
     {
       "id": "G098",
@@ -1861,9 +1861,9 @@
         "confidence": 0.785,
         "linked": true
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "31-63-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 284."
     },
     {
       "id": "G099",
@@ -1880,9 +1880,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "NOT_IN_MMEL",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "The interior exit lighting relief names this lamp as a condition. It does not have a separate forward entrance lamp item."
     },
     {
       "id": "G100",
@@ -1899,9 +1899,9 @@
         "confidence": null,
         "linked": false
       },
-      "label": null,
-      "labeledBy": "",
-      "note": ""
+      "label": "21-31-01",
+      "labeledBy": "OpenAI Codex (AI)",
+      "note": "Target heading in the same manual, PDF p. 38."
     }
   ]
 }
