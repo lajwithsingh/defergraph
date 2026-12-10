@@ -1,0 +1,30 @@
+{
+  "id": "BN-007",
+  "typeId": "A320CEO",
+  "title": "One engine generator deferred with APU available",
+  "category": "control",
+  "deferrals": [
+    {
+      "melAta": "24-20-01",
+      "unit": "GEN-1"
+    }
+  ],
+  "capabilities": [],
+  "asOf": "2026-11-29",
+  "expected": {
+    "verdict": "GO",
+    "why": "The non-ETOPS control retains the second channel and assumes the APU and other cited conditions are met."
+  },
+  "basis": {
+    "mmel": [
+      {
+        "source": "FAA-MMEL-A320",
+        "ata": "24-20-01",
+        "page": 101
+      }
+    ],
+    "publicCase": null
+  },
+  "author": "Codex (AI-authored source review)",
+  "reviewedBy": null
+}

@@ -3,32 +3,18 @@
  * the writer sees: the same node counts per label and the same status for
  * every deferral, including after a new commit.
  */
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { buildInto } from "../src/build.js";
-import { openStore, type Connection } from "../src/db.js";
+import type { Connection } from "../src/db.js";
 import { commitDeferral } from "../src/engine.js";
-import { followerQuery, relateBin, relateEnv, waitForFollower } from "../src/live.js";
-import { DATA_DIR } from "../src/paths.js";
+import { followerQuery } from "../src/live.js";
 
-function hasRelate(): boolean {
-  try {
-    execFileSync(relateBin(), ["--version"], { stdio: "ignore", env: relateEnv() });
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { hasRelate, startLiveFixture } from "./fixtures/relate.js";
 
 const PORT = 7484;
 const COUNTS = "MATCH (n) UNWIND labels(n) AS label RETURN label, count(*) AS n ORDER BY label";
 const DEFERRALS = "MATCH (d:Deferral) RETURN d.id AS id, d.status AS status ORDER BY id";
-let dir: string;
 let writer: Connection;
-let follower: ChildProcess;
+let fixture: ReturnType<typeof startLiveFixture>;
 
 /** Numbers come back as bigint from the writer and as JSON numbers from the follower: compare them as numbers. */
 const normal = (rows: Record<string, unknown>[]) =>
@@ -48,24 +34,12 @@ async function followerMatches(statement: string) {
 
 describe.skipIf(!hasRelate())("writer and live follower parity", () => {
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), "defergraph-parity-"));
-    writer = openStore(join(dir, "store")).conn;
-    buildInto(writer, DATA_DIR, null);
-    follower = spawn(relateBin(), ["serve", "-d", join(dir, "store"), "--read-only=live", "--http", String(PORT), "--auth", "none"], {
-      stdio: "ignore",
-      env: relateEnv(),
-    });
-    await waitForFollower(PORT);
+    fixture = startLiveFixture("defergraph-parity-", PORT);
+    writer = fixture.writer;
+    await fixture.ready;
   }, 60_000);
 
-  afterAll(() => {
-    follower?.kill();
-    try {
-      rmSync(dir, { recursive: true, force: true });
-    } catch {
-      // Windows may hold the store files a moment after the follower exits.
-    }
-  });
+  afterAll(() => fixture?.close());
 
   it("sees the same node count for every label", async () => {
     const { want, got } = await followerMatches(COUNTS);

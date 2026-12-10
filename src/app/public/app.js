@@ -1,27 +1,69 @@
 // DeferGraph dispatch board. Plain ES module, no build step.
-import { CITY, PLANE, photoUrl } from "/photos.js";
-import { fanPorts, lightChain, router, separate, wireSvg } from "/wires.js";
-import { redrawStory, renderStory, toast } from "/story.js";
+// The address holds the selected Flights, Fleet, Dispatch or Decisions page.
+import { aircraftStatusChip, assetUrl, dispatchHref, esc, pickFlight, rowStatus, tailShort, vcls, vglyph, vword, hhmm, dayLabel } from "/common.js";
+import { renderFleet } from "/fleet.js";
+import { filteredFlightIds, impactedCount, renderFlights } from "/flights.js";
+import { TABS, renderStory, selectTab, toast } from "/story.js";
+import { mountAssistant } from "/assistant.js";
+import { melItemButton, mountMelReference, procedureList } from "/mel-reference.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const api = async (path, body) => {
-  const res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+const api = async (path, body, signal) => {
+  const res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal } : { signal });
   const json = await res.json();
   if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
   return json;
 };
+const melReference = mountMelReference($("#mel-reference"), {
+  readItem: ({ aircraftType, item }, signal) => api(`/api/mel?${new URLSearchParams({ type: aircraftType, item })}`, undefined, signal),
+  openLightbox,
+});
 
-const state = { flightId: null, view: null, whatIf: null, whatIfInput: null, knownDecisions: new Set(), firstLive: true, fleet: [], mode: localStorage.getItem("dg-mode") || "story" };
+const state = {
+  page: "flights",
+  /** The list page the reader came from, for the way back from Dispatch. */
+  from: "flights",
+  aircraftId: null,
+  flightId: null,
+  tab: "summary",
+  view: null,
+  fleet: [],
+  schedule: null,
+  today: null,
+  knownDecisions: new Set(),
+  firstLive: true,
+  liveDecisions: [],
+  liveConnected: false,
+};
+let scheduleReady;
+const assistant = mountAssistant($("#ask-panel"), $("#ask-open"), {
+  requestAnswer: (body) => api("/api/assistant", body),
+  scopeFor: ({ key, aircraftId, flightId }) => {
+    if (key === "flight") return { kind: "flight", flightId };
+    const from = state.schedule?.from ?? state.today;
+    if (!from) return null;
+    const scheduleWindow = { from, days: state.schedule?.days ?? 3 };
+    return key === "flights" ? { kind: "flights", ...scheduleWindow, flightIds: filteredFlightIds(state.schedule) }
+      : { kind: "fleet", ...scheduleWindow, aircraftId };
+  },
+});
+
+function syncAssistant(aircraftId, flightId) {
+  const preferred = flightId ? "flight" : aircraftId ? "aircraft" : state.page === "fleet" ? "fleet" : "flights";
+  if (state.page !== "dispatch") {
+    aircraftId = state.aircraftId;
+    flightId = aircraftId ? state.flightId : null;
+  }
+  const contexts = [{ key: "flights", label: "Flights" }, { key: "fleet", label: "Fleet" }];
+  if (aircraftId) contexts.push({ key: "aircraft", id: aircraftId, aircraftId, label: `Aircraft · ${tailShort(aircraftId)}` });
+  if (flightId) contexts.push({ key: "flight", id: flightId, flightId, aircraftId, label: `Flight · ${flightId.split("-")[0]}` });
+  assistant.setContext(contexts, preferred);
+}
 
 // ---------- plain English ----------
 
-/** HOLD sits between GO and NO-GO: dispatch hangs on a condition a person must confirm. */
-const verdictWord = (v) => (v === "NO_GO" ? "NO-GO" : v);
-const verdictTip = (v) => (v === "HOLD" ? "Check before release" : v === "GO" ? "Every rule passes" : "Blocked");
 /** 2026-11-29 → 29 Nov 2026 */
 const longDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const count = (n, word) => (n ? `${n} ${word}${n === 1 ? "" : "s"}` : "");
 
 const CAPS = {
   ETOPS: "long over-water flying (ETOPS)",
@@ -50,352 +92,257 @@ function plainFinding(f) {
 }
 
 const RELATIONS = { REQUIRED_FOR: "needed for", GOVERNED_BY: "covered by", PROHIBITS: "rules out", REQUIRED_BY: "required by" };
-function chainText(path, names) {
-  return path.map((t) => (RELATIONS[t] ? `(${RELATIONS[t]})` : names.get(t) ?? t.replace(/^[A-Z0-9]+\//, ""))).join(" → ");
-}
+const chainText = (path, names) => path.map((t) => (RELATIONS[t] ? `(${RELATIONS[t]})` : names.get(t) ?? t.replace(/^[A-Z0-9]+\//, ""))).join(" → ");
+const DECISION = { NO_GO: "No-go", HOLD_FOR_ENGINEERING: "Hold for engineering", DEFER_AND_GO: "Defer and go", GO: "Go" };
 
-// ---------- fleet ----------
+// ---------- data ----------
 
 async function loadFleet() {
-  const { today, fleet } = await api("/api/fleet");
+  const { today, fleet, assistantEnabled } = await api("/api/fleet");
   state.fleet = fleet;
   state.today = today;
+  renderFleetDecisions();
   $("#today").textContent = longDate(today);
-  $("#fleet").innerHTML = fleet
-    .map(
-      (a) => `
-      <div class="aircraft">
-        <div class="row">${PLANE[a.type] ? `<img class="ac-thumb" src="${photoUrl(PLANE[a.type], "sm")}" alt="" loading="lazy">` : ""}<span class="reg">${esc(a.id)}</span><span class="model">${esc(a.model)}</span></div>
-        <div class="issues">${[count(a.openDeferrals.length, "deferral"), count(a.openWriteUps.length, "write-up")].filter(Boolean).join(" · ") || "Clean"}</div>
-        ${a.flights
-          .map(
-            (f) => `<button class="flight-btn ${f.id === state.flightId ? "selected" : ""}" data-flight="${esc(f.id)}">
-              <span><b>${esc(f.number)}</b> <span class="route">${esc(f.from)}→${esc(f.to)} · ${esc(f.date.slice(5))}</span></span>
-              <span class="pill ${f.verdict}" title="${verdictTip(f.verdict)}">${verdictWord(f.verdict)}</span></button>`,
-          )
-          .join("") || '<div class="issues">No flights</div>'}
-      </div>`,
-    )
-    .join("") + `<div class="forecast" id="forecast">${forecastHtml(state.forecast)}</div>`;
-  for (const b of document.querySelectorAll(".flight-btn")) b.addEventListener("click", () => selectFlight(b.dataset.flight));
-  if (!state.forecast) void loadForecast();
+  assistant.setEnabled(assistantEnabled);
 }
 
-// ---------- 7-day forecast ----------
+function loadSchedule() {
+  return api(`/api/schedule?from=${encodeURIComponent(state.today)}&days=3`)
+    .catch((err) => ({ error: err.message }))
+    .then((s) => {
+      state.schedule = s;
+      $("#nav-flights").textContent = s.error ? "" : String(impactedCount(s) || "");
+      $("#nav-fleet").textContent = s.error ? "" : String(s.rows.length);
+      renderFleetDecisions();
+      return s;
+    });
+}
+const rowOf = (aircraftId) => state.schedule?.rows?.find((r) => r.aircraftId === aircraftId);
+const renderFleetPage = () => renderFleet($("#page-fleet"), state.schedule,
+  (from, signal) => api(`/api/forecast?${new URLSearchParams({ from, days: "7" })}`, undefined, signal));
 
-/** Loaded after the board, so it never slows the first paint. */
-async function loadForecast() {
-  try {
-    state.forecast = await api(`/api/forecast?from=${encodeURIComponent(state.today)}&days=7`);
-  } catch (err) {
-    state.forecast = { error: err.message };
+// ---------- routing ----------
+
+function parseRoute() {
+  const [raw, query] = location.hash.replace(/^#\/?/, "").split("?", 2);
+  const parts = raw.split("/").map((p) => decodeURIComponent(p));
+  if (parts[0] === "fleet") return { page: "fleet" };
+  if (parts[0] === "decisions") return { page: "decisions" };
+  if (parts[0] === "dispatch") return { page: "dispatch", aircraftId: parts[1] || null, flightId: parts[2] || null,
+    tab: parts[3] || null, nodeId: new URLSearchParams(query).get("node") };
+  // An older link to a flight (#DG101-20261130) opens it on Dispatch; the aircraft is found once the fleet is in.
+  if (/^DG\d+-\d{8}$/.test(parts[0])) return { page: "dispatch", aircraftId: null, flightId: parts[0], tab: null, legacy: true };
+  return { page: "flights" };
+}
+
+/** Update the address without a new history entry (tabs, flights within one aircraft). */
+const replaceRoute = (hash) => history.replaceState(null, "", hash);
+
+async function route() {
+  const r = parseRoute();
+  state.page = r.page;
+  if (r.page !== "dispatch") state.from = r.page;
+  for (const p of document.querySelectorAll(".page")) p.hidden = p.id !== `page-${r.page}`;
+  for (const a of document.querySelectorAll(".side-link")) a.classList.toggle("on", a.dataset.page === r.page);
+  for (const a of document.querySelectorAll(".side-link")) a.toggleAttribute("aria-current", a.dataset.page === r.page);
+  closeSearch();
+  window.scrollTo({ top: 0 });
+  if (r.page === "flights") renderFlights($("#page-flights"), state.schedule);
+  if (r.page === "fleet") renderFleetPage();
+  if (r.page !== "dispatch") syncAssistant();
+  renderCrumbs();
+  if (r.page === "dispatch") await showDispatch(r);
+  if (!state.schedule) {
+    await scheduleReady;
+    if (state.page === "flights") renderFlights($("#page-flights"), state.schedule);
+    if (state.page === "fleet") renderFleetPage();
   }
-  const box = $("#forecast");
-  if (box) box.innerHTML = forecastHtml(state.forecast);
+}
+window.addEventListener("hashchange", route);
+
+function renderCrumbs() {
+  const labels = { flights: "Flights", fleet: "Fleet", dispatch: "Dispatch", decisions: "Decisions" };
+  const tabLabel = TABS.find(([id]) => id === state.tab)?.[1];
+  $("#crumbs").innerHTML =
+    state.page === "dispatch" && state.aircraftId
+      ? `<a href="#/${state.from}">${labels[state.from]}</a><i>/</i><b>${esc(tailShort(state.aircraftId))}</b>${state.view ? `<i>/</i><span>${esc(state.view.flight.number)}</span>` : ""}${tabLabel ? `<i>/</i><span>${esc(tabLabel)}</span>` : ""}`
+      : `<b>${labels[state.page]}</b>`;
+  $("#nav-dispatch").textContent = state.page === "dispatch" && state.aircraftId ? tailShort(state.aircraftId) : "";
 }
 
-function forecastHtml(fc) {
-  const head = `<h2>Next 7 days</h2>`;
-  if (!fc) return `${head}<div class="issues">Checking…</div>`;
-  if (fc.error) return `${head}<div class="issues">${esc(fc.error)}</div>`;
-  const days = fc.rows[0]?.cells.map((c) => c.date) ?? [];
-  const dayName = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "narrow", timeZone: "UTC" });
-  return `${head}<table class="fc" aria-label="Dispatch forecast, next 7 days">
-    <thead><tr><th></th>${days.map((d) => `<th title="${esc(d)}">${esc(dayName(d))}<small>${esc(d.slice(8))}</small></th>`).join("")}</tr></thead>
-    <tbody>${fc.rows
-      .map(
-        (r) => `<tr><th scope="row">${esc(r.aircraftId.replace(/^DG-/, ""))}</th>${r.cells
-          .map((c) => {
-            const tip = [`${r.aircraftId} ${c.date}: ${verdictWord(c.verdict)}`, c.flightIds.length ? `Flights: ${c.flightIds.join(", ")}` : "No flight planned", ...c.reasons, ...c.dueToday.map((d) => `${d} falls due`)].join("\n");
-            return `<td class="fc-cell ${c.verdict}" title="${esc(tip)}">${c.flightIds.length ? "✈" : ""}${c.dueToday.length ? '<span class="fc-due" aria-label="deferral due"></span>' : ""}</td>`;
-          })
-          .join("")}</tr>`,
-      )
-      .join("")}</tbody></table>
-    <div class="fc-key"><span class="fc-cell GO"></span>GO <span class="fc-cell HOLD"></span>HOLD <span class="fc-cell NO_GO"></span>NO-GO <span class="fc-due static"></span>due</div>`;
-}
+// ---------- dispatch page ----------
 
-// ---------- flight view ----------
-
-async function selectFlight(id) {
-  state.flightId = id;
-  history.replaceState(null, "", `#${encodeURIComponent(id)}`);
-  state.whatIf = null;
-  for (const b of document.querySelectorAll(".flight-btn")) b.classList.toggle("selected", b.dataset.flight === id);
-  state.view = await api(`/api/flight/${encodeURIComponent(id)}`);
-  renderFlight();
-  renderEvidence(state.view.evidence);
+async function showDispatch(r) {
+  const head = $("#dp-head");
+  const story = $("#story");
+  const solo = (on) => $("#page-dispatch").classList.toggle("solo", on);
+  if (!state.schedule) {
+    solo(true);
+    syncAssistant();
+    head.innerHTML = `<p class="pg-sub">Loading…</p>`;
+    await scheduleReady;
+    if (state.page !== "dispatch") return;
+  }
+  if (state.schedule.error) {
+    solo(true);
+    syncAssistant();
+    head.innerHTML = `<header class="pg-head"><h1>Dispatch</h1><p class="pg-sub">${esc(state.schedule.error)}</p></header>`;
+    story.innerHTML = "";
+    return;
+  }
+  if (r.legacy) {
+    const owner = state.schedule.rows?.find((row) => row.legs.some((l) => l.id === r.flightId)) ?? state.fleet.find((a) => a.flights.some((f) => f.id === r.flightId));
+    return void replaceAndRoute(owner ? dispatchHref(owner.aircraftId ?? owner.id, r.flightId, "summary") : "#/flights");
+  }
+  if (!r.aircraftId) {
+    if (state.aircraftId) return void replaceAndRoute(dispatchHref(state.aircraftId, state.flightId, state.tab));
+    return renderPicker();
+  }
+  const row = rowOf(r.aircraftId);
+  if (!row) return renderPicker(`No aircraft called ${r.aircraftId}.`);
+  // Pick the flight: the one asked for if this aircraft flies it, else the one that needs attention first.
+  const flies = (id) => row.legs.some((l) => l.id === id) || state.fleet.find((a) => a.id === row.aircraftId)?.flights.some((f) => f.id === id);
+  const flightId = r.flightId && flies(r.flightId) ? r.flightId : pickFlight(row)?.id;
+  const opensAsk = r.tab === "assistant";
+  const tab = opensAsk ? "summary" : TABS.some(([id]) => id === r.tab) ? r.tab : state.tab;
+  if (flightId !== r.flightId || tab !== r.tab) replaceRoute(dispatchHref(row.aircraftId, flightId, tab));
+  const sameFlight = state.flightId === flightId && state.view?.flight.id === flightId;
+  if (!sameFlight) state.view = null;
+  state.aircraftId = row.aircraftId;
+  state.flightId = flightId;
+  state.tab = tab;
+  syncAssistant(row.aircraftId, flightId);
+  if (opensAsk) assistant.open({ key: flightId ? "flight" : "aircraft" });
+  solo(false);
+  renderDispatchHead(row);
+  renderCrumbs();
+  if (!flightId) {
+    story.innerHTML = `<p class="pg-none">No flights for ${esc(tailShort(row.aircraftId))} in this window.</p>`;
+    return;
+  }
+  if (sameFlight) return void selectTab(tab, r.nodeId);
+  story.innerHTML = `<p class="pg-sub">Loading ${esc(flightId.split("-")[0])}…</p>`;
+  const view = await api(`/api/flight/${encodeURIComponent(flightId)}`).catch((err) => ({ error: err.message }));
+  if (state.page !== "dispatch" || state.flightId !== flightId) return;
+  if (view.error) return void (story.innerHTML = `<p class="pg-none">${esc(view.error)}</p>`);
+  state.view = view;
+  renderCrumbs();
   renderStoryView();
+  if (tab === "why" && r.nodeId) selectTab(tab, r.nodeId);
 }
 
-// ---------- story view ----------
+function replaceAndRoute(hash) {
+  replaceRoute(hash);
+  void route();
+}
+
+/**
+ * The aircraft, then its flights over the window as a list down the left, grouped by day; the chosen one
+ * is outlined. On narrow screens the same list runs across the top (the day then shows on each flight).
+ */
+function renderDispatchHead(row) {
+  const s = rowStatus(row);
+  const flight = (l) => {
+    const body = `<i aria-hidden="true">${vglyph(l.verdict)}</i><b>${esc(l.number)}</b><span>${esc(l.from)} → ${esc(l.to)}</span><small><em>${esc(dayLabel(l.departs))} · </em>${esc(hhmm(l.departs))}</small>`;
+    return l.verdict === "FLOWN"
+      ? `<span class="dp-flight flown" title="Flown">${body}</span>`
+      : `<a class="dp-flight ${vcls(l.verdict)} ${l.id === state.flightId ? "on" : ""}" href="${esc(dispatchHref(row.aircraftId, l.id, state.tab))}" ${l.id === state.flightId ? 'aria-current="true"' : ""} title="${esc(vword(l.verdict))}">${body}</a>`;
+  };
+  const byDay = new Map();
+  for (const l of row.legs) byDay.set(l.departs.slice(0, 10), [...(byDay.get(l.departs.slice(0, 10)) ?? []), l]);
+  $("#dp-head").innerHTML = `
+    <div class="dp-id">
+      <h1>${esc(tailShort(row.aircraftId))}</h1>
+      <span class="dp-model">${esc(row.model)} · ${esc(row.aircraftId)}</span>
+      <span class="dp-tags">${aircraftStatusChip(s)}<span class="dp-def">${row.openDeferrals} open deferral${row.openDeferrals === 1 ? "" : "s"}</span></span>
+    </div>
+    <nav class="dp-flights" aria-label="Flights on ${esc(tailShort(row.aircraftId))}">${[...byDay]
+      .map(([day, legs]) => `<div class="dp-day">${esc(dayLabel(day))}</div>${legs.map(flight).join("")}`)
+      .join("")}</nav>`;
+  // The chosen flight is always in view, however many flights come before it.
+  const strip = $(".dp-flights");
+  const on = $(".dp-flight.on", strip);
+  if (on && strip.scrollWidth > strip.clientWidth) strip.scrollLeft += on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2;
+  // Switching flights on one aircraft replaces the address, so Back still leads off the page.
+  for (const a of document.querySelectorAll(".dp-flight[href]"))
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      replaceAndRoute(a.getAttribute("href"));
+    });
+}
+
+/** Dispatch with no aircraft chosen yet: every aircraft, the ones in trouble first. */
+function renderPicker(note) {
+  state.aircraftId = null;
+  syncAssistant();
+  $("#page-dispatch").classList.add("solo");
+  renderCrumbs();
+  const rank = { nogo: 0, warn: 1, hold: 2, go: 3, idle: 4 };
+  const rows = [...(state.schedule?.rows ?? [])].sort((a, b) => rank[rowStatus(a).cls] - rank[rowStatus(b).cls]);
+  $("#dp-head").innerHTML = `<header class="pg-head"><h1>Dispatch</h1><p class="pg-sub">${esc(note ?? "Pick an aircraft. A flight on the Flights page opens here too.")}</p></header>`;
+  $("#story").innerHTML = `<div class="dp-pick">${rows
+    .map((r) => {
+      const s = rowStatus(r);
+      return `<a href="${esc(dispatchHref(r.aircraftId))}"><b>${esc(tailShort(r.aircraftId))}</b><small>${esc(r.model)}</small>${aircraftStatusChip(s)}</a>`;
+    })
+    .join("")}</div>`;
+}
 
 const storyUi = {
-  selectFlight: (id) => selectFlight(id),
   openLightbox: (src, caption) => openLightbox(src, caption),
-  setMode: (m) => setMode(m),
+  defects: (aircraftId) => api(`/api/defects/${encodeURIComponent(aircraftId)}`),
+  swaps: (flightId) => api(`/api/swaps/${encodeURIComponent(flightId)}`),
+  recovery: (flightId, inspect) => api(`/api/recovery/${encodeURIComponent(flightId)}${inspect ? `?${new URLSearchParams(inspect)}` : ""}`),
+  openAssistant: (from) => assistant.open({ key: "flight", from }),
   rehearse: (changes) => api("/api/rehearse", { flightId: state.flightId, defer: [], ...changes }),
-  today: () => state.today,
+  flightOn: (aircraftId) => api(`/api/flight/${encodeURIComponent(state.flightId)}?on=${encodeURIComponent(aircraftId)}`),
+  onTab: (tab) => {
+    state.tab = tab;
+    if (state.page !== "dispatch") return;
+    if (parseRoute().tab !== tab) replaceRoute(dispatchHref(state.aircraftId, state.flightId, tab));
+    renderCrumbs();
+    for (const a of document.querySelectorAll(".dp-flight[href]")) a.href = a.getAttribute("href").replace(/\/[a-z]+$/, `/${tab}`);
+  },
 };
 
 function renderStoryView() {
-  if (state.view) renderStory($("#story"), state.view, state.fleet, storyUi);
+  if (!state.view) return;
+  renderStory($("#story"), state.view, storyUi, { tab: state.tab });
+  renderDetails();
 }
 
-function setMode(mode) {
-  state.mode = mode;
-  localStorage.setItem("dg-mode", mode);
-  $("#story").hidden = mode !== "story";
-  $("#engineer").hidden = mode !== "engineer";
-  document.body.dataset.mode = mode;
-  for (const b of document.querySelectorAll(".mode")) b.classList.toggle("on", b.dataset.mode === mode);
-  // The cascade measures its container, so draw it only once it is visible.
-  if (mode === "engineer" && state.view) renderFlight();
-  if (mode === "story") redrawStory();
-  window.scrollTo({ top: 0 });
-}
-for (const b of document.querySelectorAll(".mode")) b.addEventListener("click", () => setMode(b.dataset.mode));
-setMode(state.mode);
-
-function renderFlight() {
+/** The Details tab (codes and rule paths) and the form under the Decisions tab. */
+function renderDetails() {
+  const box = $("#sv-details-body");
+  if (!box || !state.view) return;
   const v = state.view;
-  const report = state.whatIf?.after ?? v.report;
+  const report = v.report;
   const names = new Map(report.cascade.nodes.map((n) => [n.id, n.label]));
-  const f = v.flight;
   const blocking = report.findings.filter((x) => x.level === "NO_GO");
   const holds = report.findings.filter((x) => x.level === "HOLD");
   const actions = report.findings.filter((x) => x.level === "ACTION");
   const lines = (list) =>
     list
-      .map(
-        (x) => {
-          // One path in view; the rest, with the raw finding, behind the toggle.
-          const [first, ...more] = x.paths.filter((p) => p.length).map((p) => `<div class="chain">${esc(chainText(p, names))}</div>`);
-          return `<li class="${x.level}"><div class="plain">${esc(plainFinding(x))}</div>${first ?? ""}
+      .map((x) => {
+        // One path in view; the rest, with the raw finding, behind the toggle.
+        const [first, ...more] = x.paths.filter((p) => p.length).map((p) => `<div class="chain">${esc(chainText(p, names))}</div>`);
+        return `<li class="${x.level}"><div class="plain">${esc(plainFinding(x))}</div>${first ?? ""}
           <details class="tech"><summary>${more.length ? `${more.length} more path${more.length === 1 ? "" : "s"} · detail` : "Detail"}</summary>${more.join("")}<p>${esc(x.code)}: ${esc(x.message)}</p></details></li>`;
-        },
-      )
+      })
       .join("");
-
-  $("#flight").innerHTML = `
-    ${state.whatIf ? `<div class="whatif-banner"><span title="Rehearsed in a Relate transaction and rolled back">What-if · ${esc(describeChanges(state.whatIfInput))} · ${verdictWord(state.whatIf.verdictBefore)} → <b>${verdictWord(state.whatIf.verdictAfter)}</b></span><button id="back-actual">Back to actual</button></div>` : ""}
-    <div class="verdict ${report.verdict}">
-      ${CITY[f.to] ? `<img class="v-photo" src="${photoUrl(CITY[f.to], "lg")}" alt="" decoding="async">` : ""}
-      <div class="big">${verdictWord(report.verdict)}</div>
-      <div>
-        <h2>${esc(f.number)} ${esc(f.from)} → ${esc(f.to)} · ${esc(f.date)}</h2>
-        <div class="sub">${esc(f.aircraftId)} · ${esc(report.model)}${f.needs.length ? ` · ${esc(f.needs.join(", "))}` : ""}</div>
-      </div>
-    </div>
-    ${blocking.length ? `<h2>Why it can't go</h2><ul class="reasons">${lines(blocking)}</ul>` : ""}
-    ${holds.length ? `<h2>Check before release</h2><ul class="reasons">${lines(holds)}</ul>` : ""}
-    <h2>Chain</h2>
-    <div class="cascade-wrap" id="cascade"></div>
-    ${actions.length ? `<h2>Things to do</h2><ul class="reasons">${lines(actions)}</ul>` : ""}
-    ${renderWhatIfForm(v)}
-    ${renderDecide(v, report)}`;
-  if (state.mode === "engineer") drawCascade($("#cascade"), report.cascade);
-  bindWhatIf(v);
-  restoreWhatIfInput();
-  bindDecide(v, report);
-  $("#back-actual")?.addEventListener("click", () => {
-    state.whatIf = null;
-    renderFlight();
-  });
-}
-
-// ---------- cascade diagram ----------
-
-/** [fill, stroke], from the warm-dark tokens in style.css. */
-const COLORS = {
-  deferral: ["#241d12", "#d9a54a"],
-  writeup: ["#241d12", "#d9a54a"],
-  system: ["#251512", "#e5675a"],
-  function: ["#251512", "#e5675a"],
-  melitem: ["#1f1d17", "#b8a978"],
-  capability: ["#251512", "#e5675a"],
-  other: ["#1c1916", "#8a817a"],
-  ok: ["#16201a", "#7db38a"],
-};
-
-function wrap(text, max) {
-  const words = String(text).split(/\s+/);
-  const lines = [];
-  let line = "";
-  for (const w of words) {
-    if ((line + " " + w).trim().length > max && line) {
-      lines.push(line);
-      line = w;
-    } else line = (line + " " + w).trim();
+  box.innerHTML = `
+    ${blocking.length ? `<h4>Why it can't go</h4><ul class="reasons">${lines(blocking)}</ul>` : ""}
+    ${holds.length ? `<h4>Check before release</h4><ul class="reasons">${lines(holds)}</ul>` : ""}
+    ${actions.length ? `<h4>Things to do</h4><ul class="reasons">${lines(actions)}</ul>` : ""}
+    ${blocking.length || holds.length || actions.length ? "" : '<p class="hint">No findings.</p>'}
+    ${report.procedures.length ? `<h4>Maintenance and operations procedures</h4>${procedureList(report.procedures)}` : ""}
+    ${report.openDeferrals.length ? `<h4>Deferral rule references</h4><ul class="mel-links">${report.openDeferrals.map((d) =>
+      `<li>${melItemButton(report.typeId, d.ata, `${d.id} · MMEL ${d.ata}`)}</li>`).join("")}</ul>` : ""}`;
+  const decide = $("#sv-decide-body");
+  if (decide) {
+    decide.innerHTML = v.canRecordDecision ? renderDecide(v, report) : '<p class="sv-muted">Decision history is read-only in this demo.</p>';
+    bindDecide(v, report);
   }
-  if (line) lines.push(line);
-  return lines.slice(0, 2).map((l, i, all) => (i === 1 && lines.length > 2 ? `${l.slice(0, max - 1)}…` : l));
-}
-
-function drawCascade(el, cascade) {
-  const { nodes, edges } = cascade;
-  if (nodes.length <= 1) {
-    el.innerHTML = '<p class="hint" style="padding:10px">Nothing blocking.</p>';
-    return;
-  }
-  // Layer = longest path from a source; the verdict always sits in the last column.
-  // Bounded relaxation: even if the edges ever contained a loop, no layer can exceed the node count.
-  const layer = new Map(nodes.map((n) => [n.id, 0]));
-  const cap = nodes.length;
-  for (let i = 0; i < nodes.length; i++) {
-    for (const e of edges) if (e.to !== "VERDICT") layer.set(e.to, Math.min(cap, Math.max(layer.get(e.to) ?? 0, (layer.get(e.from) ?? 0) + 1)));
-  }
-  const maxLayer = Math.max(0, ...[...layer.entries()].filter(([id]) => id !== "VERDICT").map(([, l]) => l));
-  layer.set("VERDICT", maxLayer + 1);
-  // Dense columns: skip empty layers so the diagram never has gaps.
-  const used = [...new Set(nodes.map((n) => layer.get(n.id)))].sort((x, y) => x - y);
-  const columns = used.map((l) => nodes.filter((n) => layer.get(n.id) === l));
-  const colOf = new Map(used.map((l, i) => [l, i]));
-  for (const n of nodes) layer.set(n.id, colOf.get(layer.get(n.id)));
-  const W = 188, H = 58, GX = 64, GY = 18, PAD = 16;
-  const pos = new Map();
-  const rows = Math.max(...columns.map((c) => c.length));
-  const height = PAD * 2 + rows * H + (rows - 1) * GY;
-  columns.forEach((col, ci) => {
-    const colH = col.length * H + (col.length - 1) * GY;
-    col.forEach((n, ri) => pos.set(n.id, { x: PAD + ci * (W + GX), y: (height - colH) / 2 + ri * (H + GY) }));
-  });
-  const width = PAD * 2 + columns.length * W + (columns.length - 1) * GX;
-  const colorOf = (n) =>
-    (n.kind === "verdict" ? (n.state === "ok" ? COLORS.ok : n.state === "hold" ? COLORS.deferral : COLORS.system) : COLORS[n.kind] ?? COLORS.other);
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-
-  // Connectors: ports fan out along each box side; a line that skips a column routes around the boxes in it.
-  const boxes = new Map([...pos].map(([id, p]) => [id, { lane: layer.get(id), l: p.x, r: p.x + W, t: p.y, b: p.y + H, cy: p.y + H / 2 }]));
-  const lanes = columns.map((_, ci) => ({ l: PAD + ci * (W + GX), r: PAD + ci * (W + GX) + W }));
-  const drawn = edges.filter((e) => boxes.has(e.from) && boxes.has(e.to));
-  const ports = fanPorts(drawn, boxes, 10);
-  const route = router(boxes, lanes, { lift: 14 });
-  let top = 0;
-  let bottom = height;
-  const labels = [];
-  const edgeSvg = drawn
-    .map((e, i) => {
-      const s = boxes.get(e.from), t = boxes.get(e.to);
-      const { y1, y2 } = ports.get(e);
-      const r = route(s, t, s.r, y1, t.l, y2);
-      if (r.y !== null) {
-        top = Math.min(top, r.y - 12);
-        bottom = Math.max(bottom, r.y + 12);
-      }
-      const lx = r.label?.x ?? (s.r + t.l) / 2;
-      const ly = (r.label?.y ?? (y1 + y2) / 2) - 6;
-      if (e.label) labels.push({ x: lx, y: ly, text: e.label, e });
-      return wireSvg({ id: `cw-${i}`, d: r.d, x1: s.r, y1, x2: t.l, y2, from: e.from, to: e.to, c1: colorOf(byId.get(e.from))[1], c2: colorOf(byId.get(e.to))[1] });
-    })
-    .join("");
-  const labelSvg = separate(labels, 64, 13)
-    .map(({ x, y, text, e }) => `<text class="elabel" data-from="${esc(e.from)}" data-to="${esc(e.to)}" x="${x}" y="${y}" text-anchor="middle" fill="#8a817a" font-size="10">${esc(text)}</text>`)
-    .join("");
-  const nodeSvg = nodes
-    .map((n) => {
-      const p = pos.get(n.id);
-      const [fill, stroke] = colorOf(n);
-      const lines = wrap(n.label, 26);
-      const detail = wrap(n.detail, 30)[0] ?? "";
-      const delay = (layer.get(n.id) ?? 0) * 0.35;
-      return `<g class="cnode" data-id="${esc(n.id)}"><g class="node" style="animation-delay:${delay}s"><title>${esc(n.id)}: ${esc(n.detail)}</title>
-        <rect x="${p.x}" y="${p.y}" width="${W}" height="${H}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${n.kind === "verdict" ? 1.75 : 1}"/>
-        ${lines.map((l, i) => `<text x="${p.x + 12}" y="${p.y + 19 + i * 15}" fill="#f7f5f1" font-size="12" font-weight="${n.kind === "verdict" ? 600 : 500}">${esc(l)}</text>`).join("")}
-        <text x="${p.x + 12}" y="${p.y + H - 9}" fill="#8a817a" font-size="10">${esc(detail)}</text></g></g>`;
-    })
-    .join("");
-  // Boxes first, wires on top: ports show as whole dots on the box edges, and no wire crosses a box.
-  el.innerHTML = `<svg class="chain" width="${width}" height="${bottom - top}" viewBox="0 ${top} ${width} ${bottom - top}" role="img" aria-label="Chain of reasons from defects to the verdict">
-    ${nodeSvg}${edgeSvg}${labelSvg}</svg>
-    <div class="legend"><span><i style="background:#d9a54a"></i>Deferral · defect</span><span><i style="background:#e5675a"></i>Broken · lost</span><span><i style="background:#b8a978"></i>MMEL rule</span></div>`;
-  const svg = el.querySelector("svg");
-  for (const g of svg.querySelectorAll(".cnode")) {
-    g.addEventListener("pointerenter", () => lightChain(svg, drawn, g.dataset.id, ".cnode", (x) => x.dataset.id));
-    g.addEventListener("pointerleave", () => lightChain(svg, drawn, null));
-  }
-}
-
-// ---------- what-if ----------
-
-function describeChanges(input) {
-  if (!input) return "";
-  const parts = [
-    ...input.repair.map((id) => `repair ${id}`),
-    ...input.rectify.map((id) => `fix ${id}`),
-    ...input.defer.map((d) => `defer ${d.techLogId} under MEL ${d.melItem}`),
-  ];
-  return parts.join(", ");
-}
-
-function restoreWhatIfInput() {
-  const input = state.whatIfInput;
-  if (!input || !state.whatIf) return;
-  for (const c of document.querySelectorAll("[data-repair]")) c.checked = input.repair.includes(c.dataset.repair);
-  for (const s of document.querySelectorAll("[data-writeup]")) {
-    const id = s.dataset.writeup;
-    const d = input.defer.find((x) => x.techLogId === id);
-    s.value = input.rectify.includes(id) ? "rectify" : d ? `defer|${d.melItem}|${d.unit}` : "";
-  }
-}
-
-function unitFromVia(c) {
-  const m = /governs (.+?) named/.exec(c.via ?? "");
-  return m ? m[1].split(",")[0].trim() : "1";
-}
-
-function renderWhatIfForm(v) {
-  const deferrals = v.report.openDeferrals;
-  const writeUps = v.openWriteUps;
-  if (!deferrals.length && !writeUps.length) return "";
-  return `<div class="whatif"><h3>What-if</h3>
-    ${deferrals
-      .map((d) => `<label class="opt"><input type="checkbox" data-repair="${esc(d.id)}"><span>Repair <b>${esc(d.id)}</b> ${esc(d.title)}<small>Due ${esc(d.dueOn)}</small></span></label>`)
-      .join("")}
-    ${writeUps
-      .map(
-        (w) => `<div class="opt"><span><b>${esc(w.id)}</b>: ${esc(w.text)}<small>
-          <select data-writeup="${esc(w.id)}">
-            <option value="">Leave it open</option>
-            <option value="rectify">Fix it</option>
-            ${w.candidates.map((c) => `<option value="defer|${esc(c.ata)}|${esc(unitFromVia(c))}">Defer under MEL ${esc(c.ata)} ${esc(c.title)}${c.match === "exact" ? " ✓" : ""}</option>`).join("")}
-          </select></small></span></div>`,
-      )
-      .join("")}
-    <div class="actions"><button class="btn" id="run-whatif" title="Runs in a transaction that is rolled back">Rehearse</button></div>
-    <div id="whatif-result"></div></div>`;
-}
-
-function bindWhatIf(v) {
-  const run = $("#run-whatif");
-  if (!run) return;
-  run.addEventListener("click", async () => {
-    const repair = [...document.querySelectorAll("[data-repair]:checked")].map((c) => c.dataset.repair);
-    const rectify = [];
-    const defer = [];
-    for (const s of document.querySelectorAll("[data-writeup]")) {
-      if (s.value === "rectify") rectify.push(s.dataset.writeup);
-      else if (s.value.startsWith("defer|")) {
-        const [, melItem, unit] = s.value.split("|");
-        defer.push({ melItem, unit, techLogId: s.dataset.writeup });
-      }
-    }
-    if (!repair.length && !rectify.length && !defer.length) {
-      $("#whatif-result").innerHTML = '<div class="result" style="color:var(--nogo)">Pick a fix or deferral first.</div>';
-      return;
-    }
-    run.disabled = true;
-    try {
-      state.whatIfInput = { repair, rectify, defer };
-      state.whatIf = await api("/api/rehearse", { flightId: v.flight.id, repair, rectify, defer });
-      renderFlight();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (err) {
-      $("#whatif-result").innerHTML = `<div class="result" style="color:var(--nogo)">${esc(err.message)}</div>`;
-    } finally {
-      run.disabled = false;
-    }
-  });
 }
 
 // ---------- decision ----------
@@ -404,15 +351,13 @@ function renderDecide(v, report) {
   const reasons = report.findings.filter((x) => x.level === "NO_GO" || x.level === "HOLD").map(plainFinding);
   const suggested = report.verdict === "GO" ? "GO" : "HOLD_FOR_ENGINEERING";
   const summary = report.verdict === "GO" ? `${v.flight.number} cleared: every rule passes.` : `${v.flight.number} held: ${[...new Set(reasons)].join(" ")}`;
-  const past = v.decisions.map((d) => `<li>${esc(d.id)} <b>${esc(d.verdict)}</b> · ${esc(d.summary)} <span class="who">(${esc(d.by)})</span></li>`).join("");
-  return `<div class="whatif decide"><h3>Decision</h3>
-    <div class="actions"><select id="decide-verdict">
-      ${["NO_GO", "HOLD_FOR_ENGINEERING", "DEFER_AND_GO", "GO"].map((x) => `<option ${x === suggested ? "selected" : ""}>${x}</option>`).join("")}
+  return `<div class="whatif decide"><h3>Record a decision</h3>
+    <div class="actions"><select id="decide-verdict" aria-label="Decision">
+      ${Object.entries(DECISION).map(([x, label]) => `<option value="${x}" ${x === suggested ? "selected" : ""}>${label}</option>`).join("")}
     </select></div>
     <textarea id="decide-summary" aria-label="Decision summary">${esc(summary)}</textarea>
     <div class="error" id="decide-error"></div>
-    <div class="actions"><button class="btn" id="decide-btn" ${state.whatIf ? "disabled title='Go back to the actual state to record a decision'" : ""}>Record decision</button></div>
-    ${past ? `<ol class="decisions" style="margin-top:10px">${past}</ol>` : ""}</div>`;
+    <div class="actions"><button class="btn" id="decide-btn">Record decision</button></div></div>`;
 }
 
 function bindDecide(v, report) {
@@ -429,8 +374,7 @@ function bindDecide(v, report) {
     btn.disabled = true;
     try {
       await api("/api/decide", { subjectId: v.flight.id, verdict: $("#decide-verdict").value, summary, citedIds });
-      state.view = await api(`/api/flight/${encodeURIComponent(v.flight.id)}`);
-      renderFlight();
+      await refreshView();
     } catch (err) {
       $("#decide-error").textContent = err.message;
       btn.disabled = false;
@@ -438,53 +382,43 @@ function bindDecide(v, report) {
   });
 }
 
-// ---------- evidence ----------
-
-function renderEvidence(items) {
-  const el = $("#evidence");
-  const groups = { image: "Photos", audio: "Voice notes", video: "Video", document: "Documents", page: "MMEL pages" };
-  const viaText = (via) => via.filter((t) => !/^[A-Z_]+$/.test(t) || t.includes("-")).slice(-3).join(" → ");
-  const card = (e) => {
-    const src = `/api/asset/${encodeURIComponent(e.assetId)}`;
-    const media =
-      e.kind === "image" || e.kind === "page"
-        ? `<img src="${src}" alt="${esc(e.title)}" loading="lazy" data-zoom="${esc(e.title)}">`
-        : e.kind === "audio"
-          ? `<audio controls preload="none" src="${src}"></audio>`
-          : e.kind === "video"
-            ? `<video controls preload="metadata" src="${src}"></video>`
-            : `<a href="${src}" target="_blank" rel="noopener">Open ${esc(e.path.split(".").pop().toUpperCase())}</a>`;
-    return `<div class="ev"><div class="title">${esc(e.title)}</div>${media}<div class="via">${esc(viaText(e.via))}</div></div>`;
-  };
-  el.innerHTML = `<h2>Evidence · ${items.length}</h2>
-    ${Object.entries(groups)
-      .map(([kind, title]) => {
-        const list = items.filter((e) => e.kind === kind);
-        if (!list.length) return "";
-        const inner = list.map(card).join("");
-        return `<div class="ev-group"><h2>${title}</h2>${kind === "page" ? `<div class="thumbs">${inner}</div>` : inner}</div>`;
-      })
-      .join("")}`;
-  for (const img of el.querySelectorAll("img[data-zoom]")) img.addEventListener("click", () => openLightbox(img.src, img.dataset.zoom));
+/** Fetch the open flight again (a decision landed) and redraw it in place: same tab, same sandbox. */
+async function refreshView() {
+  const id = state.flightId;
+  if (!id || state.page !== "dispatch") return;
+  const view = await api(`/api/flight/${encodeURIComponent(id)}`);
+  if (state.flightId !== id || state.page !== "dispatch") return;
+  state.view = view;
+  renderStoryView();
 }
+
+// ---------- evidence ----------
 
 function openLightbox(src, caption) {
   $("#lightbox-img").src = src;
   $("#lightbox-caption").textContent = caption;
-  $("#lightbox").hidden = false;
+  const lightbox = $("#lightbox");
+  if (!lightbox.open) lightbox.showModal();
 }
-$("#lightbox-close").addEventListener("click", () => ($("#lightbox").hidden = true));
+$("#lightbox-close").addEventListener("click", () => $("#lightbox").close());
 $("#lightbox").addEventListener("click", (e) => {
-  if (e.target.id === "lightbox") $("#lightbox").hidden = true;
+  if (e.target === e.currentTarget) e.currentTarget.close();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") $("#lightbox").hidden = true;
+  if (e.key === "Escape" && !$("#lightbox").open) closeSearch();
 });
 
-// ---------- search ----------
+// ---------- search: every hit leads somewhere, or says why it doesn't ----------
 
 let searchTimer;
-$("#search-form").addEventListener("submit", (e) => e.preventDefault());
+const closeSearch = () => ($("#search-results").hidden = true);
+/** An open write-up belongs to an aircraft in the fleet; a closed one is history only. */
+const writeUpAircraft = (id) => state.fleet.find((a) => a.openWriteUps.some((w) => w.id === id))?.id;
+
+$("#search-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  $("#search-results").querySelector("[data-go]")?.click();
+});
 $("#search").addEventListener("input", () => {
   clearTimeout(searchTimer);
   const q = $("#search").value.trim();
@@ -494,24 +428,74 @@ $("#search").addEventListener("input", () => {
     return;
   }
   searchTimer = setTimeout(async () => {
-    const r = await api(`/api/search?q=${encodeURIComponent(q)}`);
+    const r = await api(`/api/search?q=${encodeURIComponent(q)}`).catch((err) => ({ error: err.message }));
+    if (r.error) {
+      box.innerHTML = `<p class="hint">${esc(r.error)}</p>`;
+      box.hidden = false;
+      return;
+    }
     const group = (title, list, render) => (list.length ? `<h3>${title}</h3>${list.map(render).join("")}` : "");
     const m = (h) => `<span class="matched">${esc(h.matched.join(" + "))}</span>`;
     box.innerHTML =
-      group("Write-ups", r.writeUps, (h) => `<div class="hit"><span>${esc(h.id)}: ${esc(h.title.slice(0, 90))}</span>${m(h)}</div>`) +
-      group("Evidence files", r.files, (h) => `<div class="hit" data-asset="${esc(h.id)}" style="cursor:pointer"><span>${esc(h.title)}</span>${m(h)}</div>`) +
-      group("MMEL rules", r.mmelReliefs, (h) => `<div class="hit"><span>${esc(h.title)}</span>${m(h)}</div>`) +
-      group("MMEL pages", r.mmelPages, (h) => `<div class="hit" data-page="${esc(h.id)}" style="cursor:pointer"><span>${esc(h.title)}</span>${m(h)}</div>`) || '<p class="hint">No matches.</p>';
+      group("Write-ups", r.writeUps, (h) => {
+        const ac = writeUpAircraft(h.id);
+        return ac
+          ? `<button type="button" class="hit" data-go data-ac="${esc(ac)}"><span>${esc(h.id)} · ${esc(tailShort(ac))}: ${esc(h.title.slice(0, 80))}</span>${m(h)}</button>`
+          : `<div class="hit static"><span>${esc(h.id)}: ${esc(h.title.slice(0, 80))}</span><span class="matched">closed</span></div>`;
+      }) +
+        group("Evidence files", r.files, (h) => `<button type="button" class="hit" data-go data-asset="${esc(h.id)}"><span>${esc(h.title)}</span>${m(h)}</button>`) +
+        group("MMEL rules", r.mmelReliefs, (h) => h.aircraftType && h.item
+          ? `<button type="button" class="hit" data-go data-mmel-type="${esc(h.aircraftType)}" data-mmel-item="${esc(h.item)}"
+              data-mmel-relief="${esc(h.id)}"><span>${esc(h.title)} <small>· ${esc(h.aircraftType)}</small></span>${m(h)}</button>`
+          : `<div class="hit static"><span>${esc(h.title)}</span>${m(h)}</div>`) +
+        group("MMEL pages", r.mmelPages, (h) => `<button type="button" class="hit" data-go data-page="${esc(h.id)}"><span>${esc(h.title)}</span>${m(h)}</button>`) || '<p class="hint">No matches.</p>';
     box.hidden = false;
-    for (const h of box.querySelectorAll("[data-asset]")) h.addEventListener("click", () => window.open(`/api/asset/${encodeURIComponent(h.dataset.asset)}`, "_blank"));
-    for (const h of box.querySelectorAll("[data-page]")) h.addEventListener("click", () => openLightbox(`/api/asset/${encodeURIComponent(h.dataset.page)}`, h.textContent));
+    for (const h of box.querySelectorAll("[data-ac]"))
+      h.addEventListener("click", () => {
+        closeSearch();
+        location.hash = dispatchHref(h.dataset.ac);
+      });
+    for (const h of box.querySelectorAll("[data-asset]")) h.addEventListener("click", () => window.open(assetUrl(h.dataset.asset), "_blank", "noopener"));
+    for (const h of box.querySelectorAll("[data-page]"))
+      h.addEventListener("click", () => {
+        closeSearch();
+        openLightbox(assetUrl(h.dataset.page), h.textContent);
+      });
   }, 350);
 });
 document.addEventListener("click", (e) => {
-  if (!e.target.closest(".search")) $("#search-results").hidden = true;
+  const item = e.target.closest("[data-mmel-item]");
+  if (item) {
+    const fromSearch = item.closest("#search-results");
+    if (fromSearch) closeSearch();
+    melReference.open({
+      aircraftType: item.dataset.mmelType,
+      item: item.dataset.mmelItem,
+      reliefId: item.dataset.mmelRelief,
+    }, fromSearch ? $("#search") : item);
+  }
+  if (!e.target.closest(".search")) closeSearch();
 });
 
 // ---------- live feed ----------
+
+function renderFleetDecisions() {
+  const list = $("#fleet-decisions-list");
+  const status = $("#fleet-decisions-status");
+  status.textContent = state.liveConnected ? state.liveDecisions.length ? "" : "No decisions recorded yet."
+    : state.firstLive ? "Connecting to the live feed…" : "Reconnecting to the live feed…";
+  const active = list.contains(document.activeElement) ? document.activeElement.dataset.decision : null;
+  list.innerHTML = state.liveDecisions.map((d) => {
+    const tail = state.fleet.find((aircraft) => aircraft.flights.some((flight) => flight.id === d.subject))?.id
+      ?? state.schedule?.rows?.find((row) => row.legs.some((leg) => leg.id === d.subject))?.aircraftId;
+    const href = tail ? dispatchHref(tail, d.subject, "decisions") : null;
+    const subject = href ? `<a href="${esc(href)}" data-decision="${esc(d.id)}">${esc(d.subject)}</a>` : `<b>${esc(d.subject)}</b>`;
+    return `<li class="sv-decision"><div class="sv-dtop"><span class="sv-dverdict v-${esc(d.verdict)}">${esc(DECISION[d.verdict] ?? d.verdict)}</span>
+      ${subject}<span class="sv-muted">by ${esc(d.by)}${d.at ? ` · <time datetime="${esc(d.at)}">${esc(String(d.at).slice(0, 16).replace("T", " "))} UTC</time>` : ""}</span></div>
+      <p>${esc(d.summary)}</p><code class="sv-muted">${esc(d.id)}</code></li>`;
+  }).join("");
+  if (active) list.querySelector(`[data-decision="${CSS.escape(active)}"]`)?.focus({ preventScroll: true });
+}
 
 function startLive() {
   const es = new EventSource("/api/live");
@@ -524,33 +508,32 @@ function startLive() {
       live.source === "relate-follower"
         ? "New decisions arrive through a second Relate process following the database (relate serve --read-only=live)"
         : "New decisions arrive from the app's own connection";
-    const list = $("#decisions");
-    list.innerHTML = live.decisions
-      .map((d) => {
-        const isNew = !state.firstLive && !state.knownDecisions.has(d.id);
-        return `<li class="${isNew ? "new" : ""}"><b>${esc(d.id)}</b> ${esc(d.verdict)} · ${esc(d.subject)}<div>${esc(d.summary)}</div><div class="who">${esc(d.by)} · ${esc(d.at)}</div></li>`;
-      })
-      .join("") || '<li class="hint">None yet.</li>';
-    const fresh = live.decisions.some((d) => !state.knownDecisions.has(d.id));
+    const fresh = live.decisions.filter((d) => !state.knownDecisions.has(d.id));
     if (!state.firstLive)
-      for (const d of live.decisions.filter((x) => !state.knownDecisions.has(x.id)))
-        toast(`<b>New decision · ${esc(d.verdict.replace(/_/g, " "))}</b><small>${esc(d.subject)} · ${esc(d.by)}</small>`);
+      for (const d of fresh) toast(`<b>New decision · ${esc(DECISION[d.verdict] ?? d.verdict)}</b><small>${esc(d.subject)} · ${esc(d.by)}</small>`);
     for (const d of live.decisions) state.knownDecisions.add(d.id);
-    if (fresh && !state.firstLive && state.flightId && !state.whatIf) selectFlight(state.flightId);
+    // Refresh an open flight or invalidate its cached report when the reader returns to it.
+    if (!state.firstLive && fresh.some((d) => d.subject === state.flightId)) {
+      if (state.page === "dispatch") void refreshView();
+      else state.view = null;
+    }
+    const changed = !state.liveConnected || JSON.stringify(live.decisions) !== JSON.stringify(state.liveDecisions);
     state.firstLive = false;
+    state.liveConnected = true;
+    state.liveDecisions = live.decisions;
+    if (changed) renderFleetDecisions();
   };
   es.onerror = () => {
     $("#live-badge").classList.remove("on");
     $("#live-source").textContent = "Reconnecting";
+    state.liveConnected = false;
+    renderFleetDecisions();
   };
 }
 
-await loadFleet();
+// The page draws at once with "Loading…"; the fleet, then the schedule, fill it in.
+scheduleReady = loadFleet()
+  .then(loadSchedule)
+  .catch((err) => (state.schedule = { error: err.message }));
 startLive();
-// Open the flight in the address (#DG101-20261130), else the demo flight, else the first NO-GO.
-const wanted = decodeURIComponent(location.hash.slice(1));
-const pick =
-  document.querySelector(`.flight-btn[data-flight="${CSS.escape(wanted)}"]`) ??
-  document.querySelector('.flight-btn[data-flight="DG101-20261130"]') ??
-  document.querySelector(".flight-btn .pill.NO_GO")?.closest(".flight-btn");
-if (pick) selectFlight(pick.dataset.flight);
+void route();

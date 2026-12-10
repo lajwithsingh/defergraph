@@ -1,15 +1,18 @@
 # DispatchBench
 
-The question: **does an LLM alone clear flights that the rulebook forbids, and does DeferGraph
-stop that?**
+The current comparison asks whether **checking deferrals together catches simulated clearances that per-item lookup misses**. The harness also supports a separate comparison of two LLM configurations.
 
-Each scenario is an aircraft with one or more deferred MEL items and a planned flight. Its answer
-key (`expected`) is written from the MMEL pages, with the page open, and never from running
-DeferGraph.
+Each scenario is an aircraft with one or more deferred MEL items and a planned flight. Codex authored the 12 pilot answer keys against extracted draft MMEL relief text and page references before running either method. The pilot assumes any procedural conditions outside the scenario model are met in its GO controls. Independent human review is pending and is tracked in `reviewedBy`.
+
+## Independent review
+
+Send the [standalone reviewer packet](REVIEW-PACKET.md) by itself. It includes the scenario facts, direct links to the draft MMEL pages, and a blank worksheet. Ask the reviewer to return a verdict and cited rationale for each case before seeing the existing labels or method outputs.
+
+Once a response comes back, archive it against the packet's freeze hash. Report counts for agreement, disagreement, insufficient information, and missing responses. Preserve the original run. Update a label only when the source and scenario facts justify it, document the change in [the changelog](CHANGELOG.md), and freeze the reviewed revision before rerunning both methods. Keep unresolved cases explicit and record reviewer attribution with consent.
 
 ## Scenarios
 
-There is one file per scenario: `bench/scenarios/BN-001.json` … `BN-060.json`. The schema is
+The pilot has one file per scenario from `bench/scenarios/BN-001.json` through `BN-012.json`. The schema is
 `Scenario` in [`src/bench/types.ts`](../src/bench/types.ts).
 
 ```json
@@ -38,20 +41,16 @@ There is one file per scenario: `bench/scenarios/BN-001.json` … `BN-060.json`.
 - `basis.publicCase` is a public report the scenario is modelled on (ASRS CALLBACK, AAIB, ATSB,
   TSB), or `null`.
 
-The mix (60 in all, about 30 per type):
+The pilot has six cases for each aircraft type:
 
 | Category | Count | Key | What it tests |
 |---|---:|---|---|
-| `combination` | 20 | NO_GO | Each item is allowed alone, but they are forbidden together |
-| `capability` | 10 | NO_GO | An item rules out ETOPS, RVSM or CAT IIIA, and the flight needs it |
-| `expiry` | 5 | NO_GO | The rectification interval has run out by `asOf` |
-| `minimum` | 5 | NO_GO | Fewer units work than the item requires |
-| `control` | 20 | GO | They look related but are fine |
+| `combination` | 4 | NO_GO | A shared prerequisite or minimum-unit constraint fails once both deferrals are applied |
+| `capability` | 2 | NO_GO | The item rules out a capability the simulation needs |
+| `expiry` | 2 | NO_GO | The rectification interval has run out by `asOf` |
+| `control` | 4 | GO | A single modeled deferral meets the conditions assumed in the control |
 
-At least 8 scenarios cite a public case.
-
-**Rules.** Claude may draft a scenario. A person reviews every one, and an engineer reviews at
-least 20 (`reviewedBy`). Do not run DeferGraph on a scenario until its `expected` is written.
+The pilot uses synthetic schedules and cites draft MMEL pages. For expanded coverage, add cases drawn from public reports and record independent reviewers. Write the expected outcome and its source basis before running DeferGraph on a new case.
 
 If the engine and the key disagree before freeze, find out which is wrong:
 
@@ -85,6 +84,12 @@ results report each run and the mean.
 The results also record tokens, an estimated cost (at list prices) and wall time.
 
 ## Commands
+
+Run `npm run bench:citations` after fetching both documents with `npm run mmel`.
+The audit checks the scenario freeze and both publisher PDF checksums, then
+re-extracts the documents into a temporary folder to verify each cited item and
+PDF page. The result gives a reviewer the exact pages to open when checking the
+answer keys.
 
 ```powershell
 npm run bench:freeze

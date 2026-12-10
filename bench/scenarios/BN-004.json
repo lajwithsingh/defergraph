@@ -1,0 +1,34 @@
+{
+  "id": "BN-004",
+  "typeId": "A320CEO",
+  "title": "Both engine-driven generator channels deferred",
+  "category": "combination",
+  "deferrals": [
+    {
+      "melAta": "24-20-01",
+      "unit": "GEN-1"
+    },
+    {
+      "melAta": "24-20-01",
+      "unit": "GEN-2"
+    }
+  ],
+  "capabilities": [],
+  "asOf": "2026-11-29",
+  "expected": {
+    "verdict": "NO_GO",
+    "why": "One engine-driven generator channel must remain operative under the cited modelled relief."
+  },
+  "basis": {
+    "mmel": [
+      {
+        "source": "FAA-MMEL-A320",
+        "ata": "24-20-01",
+        "page": 101
+      }
+    ],
+    "publicCase": null
+  },
+  "author": "Codex (AI-authored source review)",
+  "reviewedBy": null
+}

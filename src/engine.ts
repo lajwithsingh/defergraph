@@ -9,8 +9,7 @@
  *  - items in effect: MEL items that govern at least one inoperative system.
  *    Their restrictions apply even when no one logged a deferral against them.
  */
-import type { Connection } from "./db.js";
-import { inTransaction, rehearse } from "./db.js";
+import { rowText as str, inTransaction, rehearse, type Connection } from "./db.js";
 import { addDays, melItemId, systemId } from "./dataset.js";
 
 export type CauseKind = "DEFERRED" | "CONSIDERED_INOP" | "DEPENDENCY";
@@ -43,6 +42,11 @@ export type FindingLevel = "NO_GO" | "HOLD" | "ACTION" | "INFO";
 
 /** NO_GO: a rule forbids dispatch. HOLD: it hangs on a link the engine is not sure of; a human checks before release. */
 export type Verdict = "GO" | "HOLD" | "NO_GO";
+export const VERDICT_SEVERITY: Readonly<Record<Verdict, number>> = { GO: 0, HOLD: 1, NO_GO: 2 };
+
+export function findingCodes(findings: readonly { level: FindingLevel; code: string }[]): string[] {
+  return [...new Set(findings.filter((f) => f.level !== "INFO").map((f) => `${f.level}:${f.code}`))].sort();
+}
 
 export type FindingCode =
   | "DEFERRAL_EXPIRED"
@@ -117,18 +121,27 @@ export interface FlightInfo {
   from: string;
   to: string;
   date: string;
+  /** Scheduled times, UTC, when the flight has them. */
+  departs?: string;
+  arrives?: string;
   status: string;
   plannedCapabilities: string[];
 }
 
+const flightFields = `f.id AS id, f.number AS number, a.id AS aircraftId, f.from AS from, f.to AS to,
+    f.date AS date, f.status AS status, f.plannedCapabilities AS caps, f.departs AS departs, f.arrives AS arrives`;
+
 export function getFlight(conn: Connection, flightId: string): FlightInfo {
   const row = conn.query(
     `MATCH (f:Flight {id: $id})-[:FLOWN_BY]->(a:Aircraft)
-     RETURN f.id AS id, f.number AS number, a.id AS aircraftId, f.from AS from, f.to AS to,
-            f.date AS date, f.status AS status, f.plannedCapabilities AS caps`,
+     RETURN ${flightFields}`,
     { id: flightId },
   ).rows[0];
   if (!row) throw new DispatchError(`Unknown flight ${flightId}`);
+  return flightFromRow(row);
+}
+
+function flightFromRow(row: Record<string, unknown>): FlightInfo {
   return {
     id: str(row.id),
     number: str(row.number),
@@ -136,18 +149,26 @@ export function getFlight(conn: Connection, flightId: string): FlightInfo {
     from: str(row.from),
     to: str(row.to),
     date: str(row.date),
+    ...(row.departs ? { departs: str(row.departs), arrives: str(row.arrives) } : {}),
     status: str(row.status),
     plannedCapabilities: strs(row.caps),
   };
 }
 
-/** "Can this flight go?": the aircraft, date and capabilities all come from the Flight node. */
+export function listPlannedFlights(conn: Connection, aircraftId: string): FlightInfo[] {
+  return conn.query(
+    `MATCH (f:Flight {status: 'PLANNED'})-[:FLOWN_BY]->(a:Aircraft {id: $id})
+     RETURN ${flightFields} ORDER BY date, id`,
+    { id: aircraftId },
+  ).rows.map(flightFromRow);
+}
+
 /**
  * The date a flight is judged on. A deferral must still be valid when the
  * aircraft departs, so asking today about tomorrow's flight is judged on
  * tomorrow; only a date after departure (looking back) moves it later.
  */
-export function flightCheckDate(flight: FlightInfo, asOf?: string): string {
+export function flightCheckDate(flight: Pick<FlightInfo, "date">, asOf?: string): string {
   return asOf && asOf > flight.date ? asOf : flight.date;
 }
 
@@ -160,7 +181,14 @@ export function evaluateFlight(
   flightId: string,
   options: { asOf?: string; onAircraft?: string } = {},
 ): DispatchReport & { flight: FlightInfo; tailSwap: boolean } {
-  const flight = getFlight(conn, flightId);
+  return evaluateFlightInfo(conn, getFlight(conn, flightId), options);
+}
+
+export function evaluateFlightInfo(
+  conn: Connection,
+  flight: FlightInfo,
+  options: { asOf?: string; onAircraft?: string } = {},
+): ReturnType<typeof evaluateFlight> {
   const report = evaluateDispatch(conn, options.onAircraft ?? flight.aircraftId, {
     asOf: flightCheckDate(flight, options.asOf),
     plannedCapabilities: flight.plannedCapabilities,
@@ -261,7 +289,7 @@ export interface SearchResults {
   writeUps: SearchHit[];
   /** Evidence files: voice notes, photos, video, work orders, notes. */
   files: SearchHit[];
-  mmelReliefs: SearchHit[];
+  mmelReliefs: (SearchHit & { item: string | null; aircraftType: string | null })[];
   /** MMEL page snapshots, by the items printed on them. */
   mmelPages: SearchHit[];
 }
@@ -335,10 +363,22 @@ export function searchEvidence(
       .map(([id, e]) => ({ id, title: titles.get(id) ?? "", score: Number(e.score.toFixed(4)), matched: e.matched }));
   };
   const aircraftType = "COLLECT { MATCH (n)-[:WRITTEN_UP_ON|ABOUT_AIRCRAFT]->(:Aircraft)-[:OF_TYPE]->(t) RETURN t.id }[0]";
+  const reliefs = group("relief_text", "relief_vec", "Relief", "n.ata + ' ' + n.title", "n.typeId");
+  const parents = reliefs.length
+    ? conn.query(
+      `MATCH (m:MelItem)-[:HAS_RELIEF]->(r:Relief) WHERE r.id IN $ids
+       RETURN r.id AS id, m.ata AS item, m.typeId AS aircraftType`,
+      { ids: reliefs.map((hit) => hit.id) },
+    ).rows
+    : [];
+  const parentByRelief = new Map(parents.map((row) => [str(row.id), row]));
   return {
     writeUps: group("techlog_text", "techlog_vec", "TechLogEntry", "n.text", aircraftType),
     files: group("asset_text", "asset_vec", "Asset", "n.title", "coalesce(n.typeId, $type)", "n.kind <> 'page'"),
-    mmelReliefs: group("relief_text", "relief_vec", "Relief", "n.ata + ' ' + n.title", "n.typeId"),
+    mmelReliefs: reliefs.map((hit) => {
+      const parent = parentByRelief.get(hit.id);
+      return { ...hit, item: parent ? str(parent.item) : null, aircraftType: parent ? str(parent.aircraftType) : null };
+    }),
     mmelPages: group("asset_text", "asset_vec", "Asset", "n.title", "n.typeId", "n.kind = 'page'"),
   };
 }
@@ -458,7 +498,6 @@ export function findMelItems(
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 const strs = (v: unknown) => (Array.isArray(v) ? v.map(str) : []);
 
 // ---------- aircraft and deferrals ----------
@@ -468,6 +507,12 @@ interface AircraftRow {
   typeId: string;
   model: string;
   certified: string[];
+}
+
+export function listAircraft(conn: Connection): Omit<AircraftRow, "certified">[] {
+  return conn.query(
+    "MATCH (a:Aircraft)-[:OF_TYPE]->(t:AircraftType) RETURN a.id AS id, a.model AS model, t.id AS typeId ORDER BY id",
+  ).rows.map((row) => ({ id: str(row.id), typeId: str(row.typeId), model: str(row.model) }));
 }
 
 export function getAircraft(conn: Connection, aircraftId: string): AircraftRow {
@@ -482,13 +527,21 @@ export function getAircraft(conn: Connection, aircraftId: string): AircraftRow {
   return { id: str(row.id), typeId: str(row.typeId), model: str(row.model), certified: strs(row.certified).sort() };
 }
 
-export function listOpenDeferrals(conn: Connection, aircraftId: string): OpenDeferral[] {
+interface DetailedDeferral extends OpenDeferral {
+  systemName: string;
+  systemAta: string;
+}
+
+export function listOpenDeferrals(conn: Connection, aircraftId: string): OpenDeferral[];
+export function listOpenDeferrals(conn: Connection, aircraftId: string, options: { systemDetails: true }): DetailedDeferral[];
+export function listOpenDeferrals(conn: Connection, aircraftId: string, options?: { systemDetails: true }): OpenDeferral[] {
   const r = conn.query(
     `MATCH (:Aircraft {id: $id})-[:HAS_DEFERRAL]->(d:Deferral {status: 'OPEN'})
      MATCH (d)-[:AGAINST]->(m:MelItem)
      MATCH (d)-[:INOP_UNIT]->(s:System)
      RETURN d.id AS id, m.id AS melItemId, m.ata AS ata, m.title AS title, m.category AS category,
-            s.id AS unit, d.discoveredOn AS discoveredOn, d.dueOn AS dueOn, d.squawk AS squawk
+            s.id AS unit, d.discoveredOn AS discoveredOn, d.dueOn AS dueOn, d.squawk AS squawk,
+            s.name AS systemName, coalesce(s.ata, split(m.ata, '-')[0]) AS systemAta
      ORDER BY d.id`,
     { id: aircraftId },
   );
@@ -502,6 +555,30 @@ export function listOpenDeferrals(conn: Connection, aircraftId: string): OpenDef
     discoveredOn: str(row.discoveredOn),
     dueOn: str(row.dueOn),
     squawk: str(row.squawk),
+    ...(options?.systemDetails ? { systemName: str(row.systemName), systemAta: str(row.systemAta) } : {}),
+  }));
+}
+
+interface WriteUpSystem {
+  id: string;
+  name: string;
+  ata: string | null;
+}
+
+export function listOpenWriteUps(conn: Connection, aircraftId: string, asOf: string) {
+  return conn.query(
+    `MATCH (t:TechLogEntry {status: 'OPEN'})-[:WRITTEN_UP_ON]->(:Aircraft {id: $id})
+     WHERE t.reportedOn <= $asOf
+     RETURN t.id AS id, t.text AS text, t.reportedAt AS at, t.reportedBy AS by, t.reportedOn AS on,
+            COLLECT {
+              MATCH (t)-[:ABOUT]->(s:System)
+              RETURN { id: s.id, name: s.name, ata: s.ata }
+            } AS systems
+     ORDER BY id`,
+    { id: aircraftId, asOf },
+  ).rows.map((row) => ({
+    id: str(row.id), text: str(row.text), at: str(row.at), by: str(row.by), on: str(row.on),
+    systems: row.systems as WriteUpSystem[],
   }));
 }
 
@@ -679,20 +756,12 @@ export function evaluateDispatch(conn: Connection, aircraftId: string, options: 
   }
 
   // 1b. A tech-log write-up that is neither rectified nor deferred grounds the aircraft.
-  const openWriteUps = conn.query(
-    `MATCH (t:TechLogEntry {status: 'OPEN'})-[:WRITTEN_UP_ON]->(:Aircraft {id: $id})
-     WHERE t.reportedOn <= $asOf
-     OPTIONAL MATCH (t)-[:ABOUT]->(s:System)
-     RETURN t.id AS id, t.text AS text, t.reportedBy AS by, t.reportedOn AS on, collect(s.id) AS systems
-     ORDER BY id`,
-    { id: aircraftId, asOf },
-  );
-  for (const row of openWriteUps.rows) {
+  for (const row of listOpenWriteUps(conn, aircraftId, asOf)) {
     findings.push({
       level: "NO_GO",
       code: "OPEN_WRITE_UP",
       message: `${row.id} (${row.by}, ${row.on}) is not rectified or deferred: "${row.text}"`,
-      evidence: [str(row.id), ...strs(row.systems)],
+      evidence: [row.id, ...row.systems.map((system) => system.id)],
     });
   }
 
@@ -1042,6 +1111,50 @@ export interface ProposedChanges {
   rectify?: string[];
 }
 
+/** Request fields shared by the web and MCP rehearsal entry points. */
+export interface RehearsalRequest {
+  defer?: { melItem: string; unit?: string; techLogId?: string }[];
+  repair?: string[];
+  rectify?: string[];
+}
+
+export function rehearsalChanges(request: RehearsalRequest, asOf: string): ProposedChanges {
+  return {
+    defer: (request.defer ?? []).map(({ melItem, unit, techLogId }) => ({
+      melAta: melItem,
+      ...(unit ? { unit } : {}),
+      ...(techLogId ? { techLogId } : {}),
+      discoveredOn: asOf,
+    })),
+    close: request.repair ?? [],
+    rectify: request.rectify ?? [],
+  };
+}
+
+/** Apply repairs inside the caller's open transaction. */
+export function stageRepairs(
+  conn: Connection, aircraftId: string, changes: Pick<ProposedChanges, "close" | "rectify">, closedOn: string,
+): void {
+  for (const id of changes.close ?? []) {
+    const closed = conn.query(
+      `MATCH (:Aircraft {id: $a})-[:HAS_DEFERRAL]->(d:Deferral {id: $id, status: 'OPEN'})
+       SET d.status = 'CLOSED', d.closedOn = $on
+       RETURN d.id AS id`,
+      { a: aircraftId, id, on: closedOn },
+    );
+    if (closed.rows.length === 0) throw new DispatchError(`${id} is not an open deferral on ${aircraftId}`);
+  }
+  for (const id of changes.rectify ?? []) {
+    const fixed = conn.query(
+      `MATCH (t:TechLogEntry {id: $id, status: 'OPEN'})-[:WRITTEN_UP_ON]->(:Aircraft {id: $a})
+       SET t.status = 'RECTIFIED', t.rectifiedOn = $on
+       RETURN t.id AS id`,
+      { a: aircraftId, id, on: closedOn },
+    );
+    if (fixed.rows.length === 0) throw new DispatchError(`${id} is not an open write-up on ${aircraftId}`);
+  }
+}
+
 /**
  * Answer "what happens if we do all of this?" without changing anything. Every
  * change is written inside one transaction, the full dispatch check runs
@@ -1056,24 +1169,7 @@ export function rehearseChanges(
   const before = evaluateDispatch(conn, aircraftId, options);
   const closedOn = options.asOf ?? today();
   const after = rehearse(conn, () => {
-    for (const id of changes.close ?? []) {
-      const closed = conn.query(
-        `MATCH (:Aircraft {id: $a})-[:HAS_DEFERRAL]->(d:Deferral {id: $id, status: 'OPEN'})
-         SET d.status = 'CLOSED', d.closedOn = $on
-         RETURN d.id AS id`,
-        { a: aircraftId, id, on: closedOn },
-      );
-      if (closed.rows.length === 0) throw new DispatchError(`${id} is not an open deferral on ${aircraftId}`);
-    }
-    for (const id of changes.rectify ?? []) {
-      const fixed = conn.query(
-        `MATCH (t:TechLogEntry {id: $id, status: 'OPEN'})-[:WRITTEN_UP_ON]->(:Aircraft {id: $a})
-         SET t.status = 'RECTIFIED', t.rectifiedOn = $on
-         RETURN t.id AS id`,
-        { a: aircraftId, id, on: closedOn },
-      );
-      if (fixed.rows.length === 0) throw new DispatchError(`${id} is not an open write-up on ${aircraftId}`);
-    }
+    stageRepairs(conn, aircraftId, changes, closedOn);
     (changes.defer ?? []).forEach((p, i) => stageDeferral(conn, aircraftId, before.typeId, `DEF-REHEARSAL-${i + 1}`, p));
     return evaluateDispatch(conn, aircraftId, options);
   });
@@ -1108,4 +1204,86 @@ export function commitDeferral(conn: Connection, aircraftId: string, proposal: P
   const id = `DEF-${String(n + 1).padStart(4, "0")}`;
   inTransaction(conn, () => stageDeferral(conn, aircraftId, typeId, id, proposal));
   return id;
+}
+
+// ---------- route geometry ----------
+
+export interface RouteView {
+  flightId: string;
+  from: { icao: string; name: string; city: string } | null;
+  to: { icao: string; name: string; city: string } | null;
+  distanceNm: number;
+  oneEngineInopSpeedKt: number;
+  farthest: { nm: number; minutes: number; lat: number; lon: number; alongNm: number; nearest: string[] };
+  declaredCapabilities: string[];
+  routeCapabilities: string[];
+  /** Capabilities the route requires that the flight plan did not list. */
+  addedByRoute: string[];
+  alternates: { icao: string; name: string; city: string; closestNm: number; closestMinutes: number; alongNm: number; critical: boolean }[];
+  source: { id: string; title: string; url: string } | null;
+  plain: string;
+}
+
+/**
+ * Why a flight needs (or does not need) ETOPS, read back from the graph:
+ * Flight -[:DEPARTS|ARRIVES|ENROUTE_ALTERNATE]-> Airport -[:LISTED_IN]-> Source.
+ * Null when the route was not checked (no airport data for it).
+ */
+export function getRouteView(conn: Connection, flightId: string): RouteView | null {
+  const f = conn.query(
+    `MATCH (f:Flight {id: $id})
+     WHERE f.routeNm IS NOT NULL
+     OPTIONAL MATCH (f)-[:DEPARTS]->(o:Airport)
+     OPTIONAL MATCH (f)-[:ARRIVES]->(d:Airport)
+     OPTIONAL MATCH (o)-[:LISTED_IN]->(s:Source)
+     RETURN f.routeNm AS nm, f.oneEngineInopSpeedKt AS kt, f.farthestNm AS fnm, f.farthestMinutes AS fmin,
+            f.farthestLat AS lat, f.farthestLon AS lon, f.farthestAlongNm AS along, f.farthestNearest AS nearest,
+            f.declaredCapabilities AS declared, f.routeCapabilities AS required,
+            o.id AS oId, o.name AS oName, o.city AS oCity, d.id AS dId, d.name AS dName, d.city AS dCity,
+            s.id AS sId, s.title AS sTitle, s.url AS sUrl`,
+    { id: flightId },
+  ).rows[0];
+  if (!f) return null;
+  const alternates = conn
+    .query(
+      `MATCH (:Flight {id: $id})-[r:ENROUTE_ALTERNATE]->(a:Airport)
+       RETURN a.id AS icao, a.name AS name, a.city AS city, r.closestNm AS nm, r.closestMinutes AS min,
+              r.alongNm AS along, r.critical AS critical
+       ORDER BY along, icao`,
+      { id: flightId },
+    )
+    .rows.map((r) => ({
+      icao: str(r.icao),
+      name: str(r.name),
+      city: str(r.city),
+      closestNm: Number(r.nm),
+      closestMinutes: Number(r.min),
+      alongNm: Number(r.along),
+      critical: r.critical === true,
+    }));
+  const declared = strs(f.declared);
+  const required = strs(f.required);
+  const nearest = strs(f.nearest);
+  const minutes = Number(f.fmin);
+  const near = alternates.find((a) => a.icao === nearest[0]);
+  const nearName = near ? `${near.city || near.name} (${near.icao})` : (nearest[0] ?? "");
+  const verdict = required.includes("ETOPS_BEYOND_120")
+    ? "so it needs ETOPS approval beyond 120 minutes"
+    : required.includes("ETOPS")
+      ? "so it is an ETOPS flight (more than 60 minutes)"
+      : "so it stays within 60 minutes and needs no ETOPS approval";
+  return {
+    flightId,
+    from: f.oId ? { icao: str(f.oId), name: str(f.oName), city: str(f.oCity) } : null,
+    to: f.dId ? { icao: str(f.dId), name: str(f.dName), city: str(f.dCity) } : null,
+    distanceNm: Number(f.nm),
+    oneEngineInopSpeedKt: Number(f.kt),
+    farthest: { nm: Number(f.fnm), minutes, lat: Number(f.lat), lon: Number(f.lon), alongNm: Number(f.along), nearest },
+    declaredCapabilities: declared,
+    routeCapabilities: required,
+    addedByRoute: required.filter((c) => !declared.includes(c)),
+    alternates,
+    source: f.sId ? { id: str(f.sId), title: str(f.sTitle), url: str(f.sUrl) } : null,
+    plain: `At its farthest point the route is ${Number(f.fnm).toLocaleString("en-US")} nm from the nearest adequate airport, ${nearName}: about ${minutes} minutes on one engine at ${Number(f.kt)} knots, ${verdict}.`,
+  };
 }

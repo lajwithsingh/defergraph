@@ -10,17 +10,19 @@
   },
   "scripts": {
     "mmel": "tsx tools/fetch-mmel.ts",
+    "airports": "tsx tools/fetch-airports.ts",
     "build:graph": "tsx src/cli/build-graph.ts",
     "validate": "tsx src/cli/validate.ts",
     "dispatch": "tsx src/cli/dispatch.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --dir tests",
     "check": "npm run typecheck && npm run validate && npm test",
     "assets": "tsx tools/make-assets.ts",
     "evidence": "tsx src/cli/evidence.ts",
     "mcp": "tsx src/mcp/main.ts",
     "agent": "tsx src/agent/run.ts",
     "release": "tsx src/cli/release.ts",
+    "judge:check": "tsx tools/judge-check.ts",
     "live:check": "tsx tools/live-check.ts",
     "app": "tsx src/app/server.ts",
     "gold:sample": "tsx tools/gold.ts sample",
@@ -30,6 +32,7 @@
     "bench": "tsx src/bench/run.ts bench",
     "bench:llm": "tsx src/bench/run.ts llm",
     "bench:freeze": "tsx src/bench/run.ts freeze",
+    "bench:citations": "tsx tools/check-bench-citations.ts",
     "verify": "tsx tools/verify.ts"
   },
   "dependencies": {

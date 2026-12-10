@@ -4,12 +4,17 @@
  * rehearsal inside a Relate transaction that is rolled back, so searching never
  * changes the store.
  */
-import type { Connection } from "./db.js";
+import { swapCandidates } from "./schedule.js";
+import { rowText as str, type Connection } from "./db.js";
 import {
   DispatchError,
   evaluateFlight,
+  evaluateFlightInfo,
+  listAircraft,
   listOpenDeferrals,
+  listOpenWriteUps,
   rehearseChanges,
+  VERDICT_SEVERITY,
   type Verdict,
 } from "./engine.js";
 
@@ -45,7 +50,13 @@ interface Candidate {
   name: string;
 }
 
-const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
+export function repairIds(candidates: readonly Candidate[]) {
+  return {
+    close: candidates.filter((c) => c.kind === "deferral").map((c) => c.id),
+    rectify: candidates.filter((c) => c.kind === "writeup").map((c) => c.id),
+  };
+}
+
 
 function openCounts(conn: Connection) {
   const row = conn.query(
@@ -55,7 +66,7 @@ function openCounts(conn: Connection) {
 }
 
 /** Every k-element combination of `items`, in a fixed order. */
-function* combinations<T>(items: T[], k: number, start = 0, prefix: T[] = []): Generator<T[]> {
+export function* combinations<T>(items: T[], k: number, start = 0, prefix: T[] = []): Generator<T[]> {
   if (prefix.length === k) {
     yield prefix;
     return;
@@ -68,6 +79,16 @@ const listWords = (parts: string[]) =>
 
 function goWords(flightNumber: string, verdict: Verdict) {
   return verdict === "GO" ? `${flightNumber} can go` : `${flightNumber} can go after a person confirms a condition (HOLD)`;
+}
+
+export function repairCandidates(conn: Connection, aircraftId: string, asOf: string): Candidate[] {
+  return [
+    ...listOpenDeferrals(conn, aircraftId).map((d): Candidate => ({ id: d.id, kind: "deferral", name: d.title })),
+    ...listOpenWriteUps(conn, aircraftId, asOf).map(({ id, systems }): Candidate => {
+      const names = systems.map((system) => system.name).filter(Boolean);
+      return { id, kind: "writeup", name: names.length ? `the ${names.join(" / ")} write-up` : "the write-up" };
+    }),
+  ].sort((a, b) => a.id.localeCompare(b.id));
 }
 
 export function waysToGo(
@@ -85,22 +106,7 @@ export function waysToGo(
   const { aircraftId } = now;
   const options = { asOf: now.asOf, plannedCapabilities: now.flight.plannedCapabilities };
 
-  // 1. Candidates: open deferrals, and open write-ups already reported by the check date.
-  const candidates: Candidate[] = [
-    ...listOpenDeferrals(conn, aircraftId).map((d): Candidate => ({ id: d.id, kind: "deferral", name: d.title })),
-    ...conn
-      .query(
-        `MATCH (t:TechLogEntry {status: 'OPEN'})-[:WRITTEN_UP_ON]->(:Aircraft {id: $id})
-         WHERE t.reportedOn <= $asOf
-         OPTIONAL MATCH (t)-[:ABOUT]->(s:System)
-         RETURN t.id AS id, collect(s.name) AS systems ORDER BY id`,
-        { id: aircraftId, asOf: now.asOf },
-      )
-      .rows.map((r): Candidate => {
-        const systems = (r.systems as unknown[]).map(str).filter(Boolean);
-        return { id: str(r.id), kind: "writeup", name: systems.length ? `the ${systems.join(" / ")} write-up` : "the write-up" };
-      }),
-  ].sort((a, b) => a.id.localeCompare(b.id));
+  const candidates = repairCandidates(conn, aircraftId, now.asOf);
 
   // 2. Repairs: smallest sets first, never a superset of a set that already works.
   const found: Set<string>[] = [];
@@ -109,8 +115,7 @@ export function waysToGo(
       if (found.some((f) => [...f].every((id) => set.some((c) => c.id === id)))) continue;
       if (result.tried >= maxTries) break outer;
       result.tried++;
-      const close = set.filter((c) => c.kind === "deferral").map((c) => c.id);
-      const rectify = set.filter((c) => c.kind === "writeup").map((c) => c.id);
+      const { close, rectify } = repairIds(set);
       let verdict: Verdict;
       try {
         verdict = rehearseChanges(conn, aircraftId, { close, rectify }, options).after.verdict;
@@ -133,16 +138,15 @@ export function waysToGo(
     }
   }
 
-  // 3. Tail swaps: the same flight on every other aircraft of the same type.
-  const others = conn
-    .query(
-      `MATCH (a:Aircraft)-[:OF_TYPE]->(:AircraftType {id: $type}) WHERE a.id <> $id RETURN a.id AS id ORDER BY id`,
-      { type: now.typeId, id: aircraftId },
-    )
-    .rows.map((r) => str(r.id));
+  // 3. Tail swaps: the same flight on another aircraft of the same type. When the flight has
+  //    scheduled times, only aircraft on the ground at its airport in time count (src/schedule.ts).
+  const inPlace = now.flight.departs ? new Map(swapCandidates(conn, flightId).candidates.map((c) => [c.aircraftId, c.at])) : null;
+  const others = inPlace ? [...inPlace.keys()] : listAircraft(conn)
+    .filter((aircraft) => aircraft.typeId === now.typeId && aircraft.id !== aircraftId)
+    .map((aircraft) => aircraft.id);
   for (const other of others) {
     result.tried++;
-    const r = evaluateFlight(conn, flightId, { ...(opts.asOf ? { asOf: opts.asOf } : {}), onAircraft: other });
+    const r = evaluateFlightInfo(conn, now.flight, { asOf: now.asOf, onAircraft: other });
     if (r.verdict === "NO_GO") continue;
     result.ways.push({
       kind: "tail_swap",
@@ -151,7 +155,7 @@ export function waysToGo(
       aircraftId: other,
       verdictAfter: r.verdict,
       steps: 1,
-      plain: `Fly it on ${other} instead and ${goWords(now.flight.number, r.verdict)}.`,
+      plain: `Fly it on ${other} instead${inPlace ? ` (on the ground at ${inPlace.get(other)} in time)` : ""} and ${goWords(now.flight.number, r.verdict)}.`,
     });
   }
 
@@ -159,7 +163,7 @@ export function waysToGo(
   const key = (w: Way) => (w.kind === "tail_swap" ? (w.aircraftId ?? "") : [...w.close, ...w.rectify].join(","));
   result.ways.sort(
     (a, b) =>
-      (a.verdictAfter === "GO" ? 0 : 1) - (b.verdictAfter === "GO" ? 0 : 1) ||
+      VERDICT_SEVERITY[a.verdictAfter] - VERDICT_SEVERITY[b.verdictAfter] ||
       a.steps - b.steps ||
       (a.kind === "repair" ? 0 : 1) - (b.kind === "repair" ? 0 : 1) ||
       key(a).localeCompare(key(b)),

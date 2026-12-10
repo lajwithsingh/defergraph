@@ -1,0 +1,30 @@
+{
+  "id": "BN-006",
+  "typeId": "B737NG",
+  "title": "One thrust reverser deferred",
+  "category": "control",
+  "deferrals": [
+    {
+      "melAta": "78-01-03",
+      "unit": "TR-1"
+    }
+  ],
+  "capabilities": [],
+  "asOf": "2026-11-29",
+  "expected": {
+    "verdict": "GO",
+    "why": "One reverser remains available and the control assumes the cited preventive and performance conditions are met."
+  },
+  "basis": {
+    "mmel": [
+      {
+        "source": "FAA-MMEL-B737",
+        "ata": "78-01-03",
+        "page": 327
+      }
+    ],
+    "publicCase": null
+  },
+  "author": "Codex (AI-authored source review)",
+  "reviewedBy": null
+}

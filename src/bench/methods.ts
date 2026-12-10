@@ -16,8 +16,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { callTool, defaultContext, TOOLS, type ToolContext } from "../agent/tools.js";
 import { buildInto } from "../build.js";
-import { openStore, rehearse, type Connection } from "../db.js";
-import { DispatchError, evaluateDispatch, stageDeferral, type DispatchReport } from "../engine.js";
+import { rowText as str, openStore, rehearse, type Connection } from "../db.js";
+import { DispatchError, evaluateDispatch, stageDeferral, VERDICT_SEVERITY, type DispatchReport } from "../engine.js";
 import { DATA_DIR, MMEL_DIR, ROOT } from "../paths.js";
 import { score, Scenario, type Answer, type ScenarioResult } from "./types.js";
 
@@ -31,7 +31,6 @@ export const DETERMINISTIC = ["per-item", "engine"] as const;
 export const LLM_METHODS = ["llm", "llm+graph"] as const;
 export type Method = (typeof DETERMINISTIC)[number] | (typeof LLM_METHODS)[number];
 
-const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 export function loadScenarios(dir: string): Scenario[] {
   if (!existsSync(dir)) return [];
@@ -115,13 +114,12 @@ export function runEngine(conn: Connection, s: Scenario): ScenarioResult {
 
 export function runPerItem(conn: Connection, s: Scenario): ScenarioResult {
   const t = performance.now();
-  const order: Record<Answer, number> = { GO: 0, HOLD: 1, NO_GO: 2 };
   let worst: Answer = "GO";
   const reasons: string[] = [];
   try {
     for (const d of s.deferrals) {
       const r = check(conn, s, [d]);
-      if (order[r.verdict] > order[worst]) worst = r.verdict;
+      if (VERDICT_SEVERITY[r.verdict] > VERDICT_SEVERITY[worst]) worst = r.verdict;
       if (r.verdict !== "GO") reasons.push(`${d.melAta}: ${blocking(r)}`);
     }
   } catch (err) {

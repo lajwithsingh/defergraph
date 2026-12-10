@@ -1,0 +1,31 @@
+{
+  "id": "BN-011",
+  "typeId": "B737NG",
+  "title": "Engine generator deferral past its interval",
+  "category": "expiry",
+  "deferrals": [
+    {
+      "melAta": "24-01-02",
+      "unit": "IDG-1",
+      "discoveredOn": "2026-11-01"
+    }
+  ],
+  "capabilities": [],
+  "asOf": "2026-11-29",
+  "expected": {
+    "verdict": "NO_GO",
+    "why": "The category B interval has elapsed by the synthetic check date."
+  },
+  "basis": {
+    "mmel": [
+      {
+        "source": "FAA-MMEL-B737",
+        "ata": "24-01-02",
+        "page": 118
+      }
+    ],
+    "publicCase": null
+  },
+  "author": "Codex (AI-authored source review)",
+  "reviewedBy": null
+}

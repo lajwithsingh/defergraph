@@ -1,0 +1,39 @@
+{
+  "id": "BN-003",
+  "typeId": "A320CEO",
+  "title": "Engine 1 generator and APU generator deferred",
+  "category": "combination",
+  "deferrals": [
+    {
+      "melAta": "24-20-01",
+      "unit": "GEN-1"
+    },
+    {
+      "melAta": "24-20-02",
+      "unit": "APU-GEN"
+    }
+  ],
+  "capabilities": [],
+  "asOf": "2026-11-29",
+  "expected": {
+    "verdict": "NO_GO",
+    "why": "The cited engine-generator relief depends on an operative APU generator."
+  },
+  "basis": {
+    "mmel": [
+      {
+        "source": "FAA-MMEL-A320",
+        "ata": "24-20-01",
+        "page": 101
+      },
+      {
+        "source": "FAA-MMEL-A320",
+        "ata": "24-20-02",
+        "page": 113
+      }
+    ],
+    "publicCase": null
+  },
+  "author": "Codex (AI-authored source review)",
+  "reviewedBy": null
+}

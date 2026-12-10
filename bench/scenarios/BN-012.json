@@ -1,0 +1,31 @@
+{
+  "id": "BN-012",
+  "typeId": "A320CEO",
+  "title": "Wing fuel pump deferral past its interval",
+  "category": "expiry",
+  "deferrals": [
+    {
+      "melAta": "28-21-01",
+      "unit": "FUEL-L1",
+      "discoveredOn": "2026-11-01"
+    }
+  ],
+  "capabilities": [],
+  "asOf": "2026-11-29",
+  "expected": {
+    "verdict": "NO_GO",
+    "why": "The category C interval has elapsed by the synthetic check date."
+  },
+  "basis": {
+    "mmel": [
+      {
+        "source": "FAA-MMEL-A320",
+        "ata": "28-21-01",
+        "page": 211
+      }
+    ],
+    "publicCase": null
+  },
+  "author": "Codex (AI-authored source review)",
+  "reviewedBy": null
+}

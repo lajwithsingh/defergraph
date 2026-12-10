@@ -1,0 +1,32 @@
+{
+  "id": "BN-010",
+  "typeId": "A320CEO",
+  "title": "Engine generator channel deferred on an ETOPS leg",
+  "category": "capability",
+  "deferrals": [
+    {
+      "melAta": "24-20-01",
+      "unit": "GEN-1"
+    }
+  ],
+  "capabilities": [
+    "ETOPS"
+  ],
+  "asOf": "2026-11-29",
+  "expected": {
+    "verdict": "NO_GO",
+    "why": "The cited engine-generator relief excludes ETOPS."
+  },
+  "basis": {
+    "mmel": [
+      {
+        "source": "FAA-MMEL-A320",
+        "ata": "24-20-01",
+        "page": 101
+      }
+    ],
+    "publicCase": null
+  },
+  "author": "Codex (AI-authored source review)",
+  "reviewedBy": null
+}

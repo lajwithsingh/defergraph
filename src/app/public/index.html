@@ -5,55 +5,89 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Can this aircraft fly with what's broken? DeferGraph follows the MMEL, the aircraft's systems and the flight in one graph.">
   <title>DeferGraph · dispatch board</title>
+  <link rel="icon" href="/defergraph.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/story.css">
+  <link rel="stylesheet" href="/stage.css">
 </head>
-<body>
-  <header class="top">
-    <div class="brand"><h1>DeferGraph</h1></div>
-    <form class="search" id="search-form" role="search">
-      <input id="search" type="search" placeholder="Search defects, notes, MMEL" autocomplete="off" aria-label="Search">
-      <div class="search-results" id="search-results" hidden></div>
-    </form>
-    <div class="modes" role="tablist" aria-label="View">
-      <button class="mode on" data-mode="story" role="tab">Simple</button>
-      <button class="mode" data-mode="engineer" role="tab">Engineer</button>
+<body data-mode="story">
+  <div class="app">
+    <nav class="side" aria-label="Main">
+      <a class="side-brand" href="/" aria-label="DeferGraph home"><img class="brand-mark" src="/defergraph.svg" width="28" height="28" alt="">DeferGraph</a>
+      <div class="side-nav">
+        <a class="side-link" href="#/flights" data-page="flights">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9"/></svg>
+          <span>Flights</span><b id="nav-flights"></b>
+        </a>
+        <a class="side-link" href="#/fleet" data-page="fleet">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5.5" height="5.5"/><rect x="11.5" y="3" width="5.5" height="5.5"/><rect x="3" y="11.5" width="5.5" height="5.5"/><rect x="11.5" y="11.5" width="5.5" height="5.5"/></svg>
+          <span>Fleet</span><b id="nav-fleet"></b>
+        </a>
+        <a class="side-link" href="#/dispatch" data-page="dispatch">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v15M3 10.5l7-3 7 3M6.5 16l3.5-1.2 3.5 1.2"/></svg>
+          <span>Dispatch</span><small id="nav-dispatch"></small>
+        </a>
+        <a class="side-link" href="#/decisions" data-page="decisions">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v14H4zM7 7h6M7 10h6M7 13h4"/></svg>
+          <span>Decisions</span>
+        </a>
+      </div>
+      <div class="side-foot">
+        <span class="today" id="today"></span>
+        <span class="live" id="live-badge" title="Live feed"><span class="dot"></span><span id="live-source">Connecting</span></span>
+        <p>Research prototype · fictional fleet · not for real dispatch</p>
+      </div>
+    </nav>
+
+    <div class="main">
+      <header class="top">
+        <div class="top-location">
+          <a class="top-brand" href="/" aria-label="DeferGraph home"><img class="brand-mark" src="/defergraph.svg" width="24" height="24" alt=""></a>
+          <div class="crumbs" id="crumbs" aria-label="You are here"></div>
+        </div>
+        <form class="search" id="search-form" role="search">
+          <input id="search" type="search" placeholder="Search write-ups, files, MMEL" autocomplete="off" aria-label="Search">
+          <div class="search-results" id="search-results" hidden></div>
+        </form>
+        <button class="sv-try top-ask" type="button" id="ask-open" aria-label="Ask DeferGraph" aria-controls="ask-panel" aria-expanded="false">Ask<span> DeferGraph</span></button>
+      </header>
+
+      <section class="page" id="page-flights" aria-label="Flights"></section>
+      <section class="page" id="page-fleet" aria-label="Fleet" hidden></section>
+      <section class="page" id="page-decisions" aria-labelledby="fleet-decisions-title" hidden>
+        <header class="pg-head"><h1 id="fleet-decisions-title">Fleet decisions</h1><p class="pg-sub">Recent decisions from the dispatch board and MCP.</p></header>
+        <p class="sv-muted" id="fleet-decisions-status" role="status">Connecting to the live feed…</p>
+        <ol class="sv-declist fleet-decisions" id="fleet-decisions-list"></ol>
+      </section>
+      <section class="page page-dispatch" id="page-dispatch" aria-label="Dispatch" hidden>
+        <div class="dp-head" id="dp-head"></div>
+        <main class="story" id="story" aria-live="polite"></main>
+      </section>
     </div>
-    <div class="meta">
-      <span class="today" id="today"></span>
-      <span class="live" id="live-badge" title="Live feed"><span class="dot"></span><span id="live-source">Connecting</span></span>
-    </div>
-  </header>
-
-  <main class="story" id="story" aria-live="polite"></main>
-
-  <main class="layout" id="engineer" hidden>
-    <aside class="fleet" aria-label="Fleet">
-      <h2>Fleet</h2>
-      <div id="fleet"></div>
-      <h2 class="feed-title">Decisions</h2>
-      <ol id="decisions" class="decisions"></ol>
-    </aside>
-
-    <section class="flight" id="flight" aria-live="polite">
-      <div class="empty"><h2>Pick a flight</h2></div>
-    </section>
-
-    <aside class="evidence" id="evidence" aria-label="Evidence">
-      <h2>Evidence</h2>
-    </aside>
-  </main>
-
-  <div class="lightbox" id="lightbox" hidden>
-    <button class="close" id="lightbox-close" aria-label="Close">×</button>
-    <img id="lightbox-img" alt="">
-    <p id="lightbox-caption"></p>
   </div>
 
-  <footer class="foot">Research prototype · fictional fleet · not for real dispatch</footer>
+  <aside class="assistant-panel" id="ask-panel" aria-labelledby="ask-title" hidden></aside>
+
+  <dialog class="mel-reference" id="mel-reference" aria-labelledby="mel-title">
+    <header class="sv-sheet-head mel-header">
+      <h2 id="mel-title" tabindex="-1">MMEL reference</h2>
+      <form method="dialog"><button class="sv-try" type="submit">Close</button></form>
+    </header>
+    <div class="mel-body">
+      <button type="button" class="sv-try" data-mel-back hidden>Previous item</button>
+      <p class="mel-status" role="status" aria-atomic="true"></p>
+      <div data-mel-body></div>
+    </div>
+  </dialog>
+
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-caption">
+    <button class="close" id="lightbox-close" aria-label="Close evidence preview" autofocus>×</button>
+    <img id="lightbox-img" alt="">
+    <p id="lightbox-caption"></p>
+  </dialog>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

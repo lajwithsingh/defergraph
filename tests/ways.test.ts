@@ -43,11 +43,14 @@ describe("ways to GO", () => {
     expect(res.verdictNow).toBe("NO_GO");
     expect(res.ways.length).toBeGreaterThanOrEqual(1);
     expect(res.storeUnchanged).toBe(true);
-    // The APU is needed for ETOPS and the IDG 1 write-up grounds the aircraft; the other 737 is not ETOPS-certified.
-    expect(res.ways.map((w) => ({ kind: w.kind, close: w.close, rectify: w.rectify, verdictAfter: w.verdictAfter }))).toEqual([
-      { kind: "repair", close: ["DEF-0001"], rectify: ["TL-0003"], verdictAfter: "GO" },
+    // The APU is needed for ETOPS and the IDG 1 write-up grounds the aircraft. Of the other 737s only
+    // DG-B738-03 is ETOPS-certified, clean and on the ground at KSFO in time (the schedule rules out the rest).
+    expect(res.ways.map((w) => ({ kind: w.kind, close: w.close, rectify: w.rectify, aircraftId: w.aircraftId, verdictAfter: w.verdictAfter }))).toEqual([
+      { kind: "tail_swap", close: [], rectify: [], aircraftId: "DG-B738-03", verdictAfter: "GO" },
+      { kind: "repair", close: ["DEF-0001"], rectify: ["TL-0003"], aircraftId: undefined, verdictAfter: "GO" },
     ]);
-    expect(res.ways[0]!.plain).toMatch(/DEF-0001.*TL-0003.*DG101 can go/);
+    expect(res.ways[0]!.plain).toMatch(/DG-B738-03.*on the ground at KSFO/);
+    expect(res.ways[1]!.plain).toMatch(/DEF-0001.*TL-0003.*DG101 can go/);
   });
 
   it("returns no ways for a flight that can already go", () => {
@@ -57,10 +60,10 @@ describe("ways to GO", () => {
     expect(res.tried).toBe(0);
   });
 
-  it("repairs the expired deferral on DG402, or swaps to the other A320", () => {
+  it("repairs the expired deferral on DG402, or swaps to the A320 on the ground at EDDF", () => {
     const res = expectProved("DG402-20261129");
     expect(res.ways.some((w) => w.kind === "repair" && w.close.includes("DEF-0004"))).toBe(true);
-    expect(res.ways.some((w) => w.kind === "tail_swap" && w.aircraftId === "DG-A320-01")).toBe(true);
+    expect(res.ways.filter((w) => w.kind === "tail_swap").map((w) => w.aircraftId)).toEqual(["DG-A320-03"]);
     expect(res.storeUnchanged).toBe(true);
   });
 
@@ -74,7 +77,8 @@ describe("ways to GO", () => {
       const repairs = waysToGo(conn, f, { asOf: AS_OF }).ways.filter((w) => w.kind === "repair").map((w) => new Set([...w.close, ...w.rectify]));
       for (const a of repairs) for (const b of repairs) if (a !== b) expect([...a].every((id) => b.has(id)) && a.size < b.size).toBe(false);
     }
-  });
+    // Four full searches in a row: about 3.5 s alone, past the 5 s default when the whole suite runs in parallel.
+  }, 30_000);
 
   it("stops at maxTries", () => {
     const res = waysToGo(conn, "DG101-20261130", { asOf: AS_OF, maxTries: 1 });

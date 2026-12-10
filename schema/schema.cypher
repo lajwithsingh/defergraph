@@ -19,6 +19,7 @@ CREATE CONSTRAINT flight_id        IF NOT EXISTS FOR (n:Flight)       REQUIRE n.
 CREATE CONSTRAINT techlog_id       IF NOT EXISTS FOR (n:TechLogEntry) REQUIRE n.id IS UNIQUE;
 CREATE CONSTRAINT asset_id         IF NOT EXISTS FOR (n:Asset)        REQUIRE n.id IS UNIQUE;
 CREATE CONSTRAINT decision_id      IF NOT EXISTS FOR (n:Decision)     REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT airport_id       IF NOT EXISTS FOR (n:Airport)      REQUIRE n.id IS UNIQUE;
 
 // ---------- required properties ----------
 CREATE CONSTRAINT system_type_nn   IF NOT EXISTS FOR (n:System)   REQUIRE n.typeId IS NOT NULL;

@@ -5,7 +5,7 @@
 // - Drawing: each line fades in from its source and lands on a filled dot, so direction reads without arrowheads.
 //   Lines on the way to a NO-GO can carry a bead that travels toward the answer.
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+import { esc } from "/common.js";
 
 /**
  * Boxes are `{ lane, l, r, t, b, cy }` keyed by node id; edges are `{ from, to }`.
@@ -34,7 +34,7 @@ export function fanPorts(edges, boxes, spacing = 12) {
  * Call it per edge with the two boxes and the port points; it returns the path and, for a routed line,
  * a good spot for its label (the middle of the straight run).
  */
-export function router(boxes, lanes, { margin = 8, lift = 18 } = {}) {
+export function router(boxes, lanes, { margin = 8, lift = 18, orthogonal = false } = {}) {
   const all = [...boxes.values()];
   const minTop = Math.min(...all.map((n) => n.t));
   const maxBottom = Math.max(...all.map((n) => n.b));
@@ -47,7 +47,10 @@ export function router(boxes, lanes, { margin = 8, lift = 18 } = {}) {
     const k = Math.max(16, (x2 - x1) / 2);
     return `C${x1 + k},${y1} ${x2 - k},${y2} ${x2},${y2}`;
   };
+  const elbow = (x1, y1, x2, y2) => y1 === y2 ? [[x2,y2]] : [[(x1+x2)/2,y1],[(x1+x2)/2,y2],[x2,y2]];
+  const rightAngles = (points, label = null, y = null) => ({ points, d: "M" + points.map((p) => p.join(",")).join("L"), label, y });
   return (from, to, x1, y1, x2, y2) => {
+    if (orthogonal && to.lane - from.lane <= 1) return rightAngles([[x1,y1], ...elbow(x1,y1,x2,y2)]);
     if (to.lane - from.lane <= 1) return { d: `M${x1},${y1} ${s(x1, y1, x2, y2)}`, label: null, y: null };
     const between = [];
     for (let li = from.lane + 1; li < to.lane; li++) between.push(li);
@@ -78,6 +81,7 @@ export function router(boxes, lanes, { margin = 8, lift = 18 } = {}) {
     runs.push({ a: from.lane, b: to.lane, y: yc });
     const xa = lanes[from.lane + 1].l;
     const xb = lanes[to.lane - 1].r;
+    if (orthogonal) return rightAngles([[x1,y1], ...elbow(x1,y1,xa,yc), [xb,yc], ...elbow(xb,yc,x2,y2)], { x: (xa + xb) / 2, y: yc }, yc);
     return { d: `M${x1},${y1} ${s(x1, y1, xa, yc)} L${xb},${yc} ${s(xb, yc, x2, y2)}`, label: { x: (xa + xb) / 2, y: yc }, y: yc };
   };
 }

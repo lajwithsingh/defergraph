@@ -5,10 +5,11 @@
  * Nothing in here talks to the database, so the whole data set can be
  * validated (and unit-tested) without opening a store.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
   AircraftTypeFile,
+  AirportsFile,
   FleetFile,
   ReferenceData,
   type DeferralInput,
@@ -17,6 +18,10 @@ import {
 import { buildAssetGraph, buildPageAssets, loadAssets, validateAssets, type LoadedAsset, type ReliefPage } from "./assets.js";
 import { buildLinks } from "./links.js";
 import { buildMmelGraph, deriveRelief, loadMmel, procedureEdges, verifyCurated, type Mmel } from "./mmel.js";
+import { checkRoute, type Airport, type RouteCheck } from "./route.js";
+
+import { graphBuilder, type Graph, type Props } from "./graph.js";
+export type { Graph, GraphEdge, GraphNode, Label, Props } from "./graph.js";
 
 export interface Dataset {
   reference: ReferenceData;
@@ -30,6 +35,8 @@ export interface Dataset {
   root: string;
   /** Where `npm run mmel` renders MMEL page snapshots, or null. */
   pagesDir: string | null;
+  /** Adequate airports from OurAirports (data/airports.json), when present. */
+  airports: AirportsFile | null;
 }
 
 export type Severity = "error" | "warning";
@@ -37,42 +44,6 @@ export interface Issue {
   severity: Severity;
   where: string;
   message: string;
-}
-
-export type Label =
-  | "AircraftType"
-  | "Aircraft"
-  | "System"
-  | "MelItem"
-  | "Procedure"
-  | "Capability"
-  | "RepairCategory"
-  | "AtaChapter"
-  | "Source"
-  | "Deferral"
-  | "Relief"
-  | "Flight"
-  | "TechLogEntry"
-  | "Asset";
-
-export type Props = Record<string, string | number | boolean | null | string[]>;
-
-export interface GraphNode {
-  label: Label;
-  id: string;
-  props: Props;
-}
-
-export interface GraphEdge {
-  type: string;
-  from: { label: Label; id: string };
-  to: { label: Label; id: string };
-  props: Props;
-}
-
-export interface Graph {
-  nodes: GraphNode[];
-  edges: GraphEdge[];
 }
 
 // ---------- ids ----------
@@ -116,7 +87,58 @@ export function loadDataset(dataDir: string, mmelDir: string | null = null): Dat
   const root = join(dataDir, "..");
   const assets = loadAssets(root, join(dataDir, "assets.json"));
   const pagesDir = mmelDir ? join(mmelDir, "..", "pages") : null;
-  return { reference, types, fleet, mmels, assets, root, pagesDir };
+  const airportsFile = join(dataDir, "airports.json");
+  const airports = existsSync(airportsFile) ? parseOrThrow(AirportsFile, readJson(airportsFile), "airports.json") : null;
+  return { reference, types, fleet, mmels, assets, root, pagesDir, airports };
+}
+
+/** Minimum time on the ground between two flights of the same aircraft, in minutes. */
+export const MIN_TURN_MINUTES = 45;
+
+// ---------- route geometry ----------
+
+export type RouteResult = { ok: true; check: RouteCheck } | { ok: false; reason: string };
+
+const routeCache = new WeakMap<Dataset, Map<string, RouteResult>>();
+
+/**
+ * Every flight's route checked against the adequate-airport list: how far it
+ * gets from an adequate airport, and which ETOPS approval that requires.
+ * Empty when data/airports.json or the etops rules are missing.
+ */
+export function routeChecks(ds: Dataset): Map<string, RouteResult> {
+  const cached = routeCache.get(ds);
+  if (cached) return cached;
+  const out = new Map<string, RouteResult>();
+  const rules = ds.reference.etops;
+  if (ds.airports && rules) {
+    const list: Airport[] = ds.airports.airports;
+    const byIcao = new Map(list.map((a) => [a.icao, a]));
+    const typeOf = new Map(ds.fleet.aircraft.map((a) => [a.id, a.typeId as string]));
+    for (const f of ds.fleet.flights) {
+      const from = byIcao.get(f.from);
+      const to = byIcao.get(f.to);
+      const typeId = typeOf.get(f.aircraftId) ?? "";
+      if (!from || !to) {
+        out.set(f.id, { ok: false, reason: `${!from ? f.from : f.to} is not in the adequate-airport list` });
+        continue;
+      }
+      try {
+        out.set(f.id, { ok: true, check: checkRoute(from, to, list, typeId, rules) });
+      } catch (err) {
+        out.set(f.id, { ok: false, reason: (err as Error).message });
+      }
+    }
+  }
+  routeCache.set(ds, out);
+  return out;
+}
+
+/** The capabilities a flight is planned with: what was declared, plus what its route requires. */
+export function effectiveCapabilities(declared: readonly string[], route: RouteResult | undefined): string[] {
+  const all = new Set<string>(declared);
+  if (route?.ok) for (const c of route.check.requires) all.add(c);
+  return [...all];
 }
 
 // ---------- dates ----------
@@ -298,6 +320,45 @@ export function validateDataset(ds: Dataset): Issue[] {
     if (!aircraft.has(f.aircraftId)) err(w, `unknown aircraft ${f.aircraftId}`);
     if (!f.id.startsWith(`${f.number}-`)) err(w, `id must start with the flight number ${f.number}`);
   }
+  // Schedule: times make sense, and each aircraft's flights join up with time to turn around.
+  for (const f of ds.fleet.flights) {
+    const w = `fleet/${f.id}`;
+    if (!f.departs !== !f.arrives) err(w, "give both departs and arrives, or neither");
+    if (f.departs && f.arrives) {
+      if (f.arrives <= f.departs) err(w, `arrives ${f.arrives} is not after departs ${f.departs}`);
+      if (f.departs.slice(0, 10) !== f.date) err(w, `date ${f.date} must be the UTC date of departs (${f.departs.slice(0, 10)})`);
+    }
+  }
+  for (const a of ds.fleet.aircraft) {
+    const legs = ds.fleet.flights.filter((f) => f.aircraftId === a.id && f.departs && f.arrives).sort((x, y) => x.departs!.localeCompare(y.departs!));
+    for (let i = 1; i < legs.length; i++) {
+      const prev = legs[i - 1]!;
+      const leg = legs[i]!;
+      const w = `fleet/${leg.id}`;
+      if (leg.from !== prev.to) err(w, `departs ${leg.from} but ${a.id} is at ${prev.to} after ${prev.id}`);
+      const turn = (Date.parse(leg.departs!) - Date.parse(prev.arrives!)) / 60_000;
+      if (turn < 0) err(w, `departs before ${prev.id} arrives`);
+      else if (turn < MIN_TURN_MINUTES) warn(w, `only ${turn} min after ${prev.id} arrives (minimum turnaround ${MIN_TURN_MINUTES})`);
+    }
+  }
+  if (ds.airports) {
+    if (!sources.has(ds.airports.source.id)) err("airports.json", `unknown source ${ds.airports.source.id}`);
+    if (!ds.reference.etops) warn("reference.json", "airports.json is present but there are no etops rules, so routes are not checked");
+  }
+  for (const [flightId, r] of routeChecks(ds)) {
+    const f = ds.fleet.flights.find((x) => x.id === flightId)!;
+    const w = `fleet/${flightId}`;
+    if (!r.ok) {
+      warn(w, `route not checked: ${r.reason}`);
+      continue;
+    }
+    const c = r.check;
+    const why = `farthest point ${c.farthest.nm} nm (${c.farthest.minutes} min at ${c.speedKt} kt) from ${c.farthest.nearest[0]}`;
+    for (const cap of c.requires) {
+      if (!f.plannedCapabilities.includes(cap as never)) warn(w, `route needs ${cap} (${why}) but the flight was planned without it; it is added to the plan`);
+    }
+    if (c.beyondMax) warn(w, `route goes beyond ${ds.reference.etops!.maxMinutes} minutes from an adequate airport (${why})`);
+  }
   const deferralAircraft = new Map(ds.fleet.deferrals.map((d) => [d.id, d.aircraftId]));
   const tlIds = new Set<string>();
   for (const t of ds.fleet.techLog) {
@@ -344,11 +405,7 @@ export function deferralProps(d: DeferralInput, intervalDays: number): Props {
 
 /** Turn a validated data set into nodes and relationships. */
 export function buildGraph(ds: Dataset): Graph {
-  const nodes: GraphNode[] = [];
-  const edges: GraphEdge[] = [];
-  const node = (label: Label, id: string, props: Props) => nodes.push({ label, id, props });
-  const edge = (type: string, from: [Label, string], to: [Label, string], props: Props = {}) =>
-    edges.push({ type, from: { label: from[0], id: from[1] }, to: { label: to[0], id: to[1] }, props });
+  const { nodes, edges, node, edge } = graphBuilder();
 
   for (const c of ds.reference.repairCategories) node("RepairCategory", c.id, { intervalDays: c.intervalDays, description: c.description });
   for (const c of ds.reference.capabilities) node("Capability", c.id, { name: c.name });
@@ -475,18 +532,78 @@ export function buildGraph(ds: Dataset): Graph {
     edge("INOP_UNIT", ["Deferral", d.id], ["System", systemId(typeId, d.unit)]);
   }
 
+  const routes = routeChecks(ds);
+  const airportById = new Map((ds.airports?.airports ?? []).map((a) => [a.icao, a]));
+  const airportNodes = new Set<string>();
+  const airportNode = (icao: string) => {
+    const a = airportById.get(icao);
+    if (!a || airportNodes.has(icao)) return;
+    airportNodes.add(icao);
+    node("Airport", icao, {
+      iata: a.iata,
+      name: a.name,
+      city: a.city,
+      country: a.country,
+      lat: a.lat,
+      lon: a.lon,
+      elevationFt: a.elevationFt,
+      longestRunwayFt: a.longestRunwayFt,
+    });
+    edge("LISTED_IN", ["Airport", icao], ["Source", ds.airports!.source.id]);
+  };
   for (const f of ds.fleet.flights) {
+    const route = routes.get(f.id);
+    const planned = effectiveCapabilities(f.plannedCapabilities, route);
+    const c = route?.ok ? route.check : null;
     node("Flight", f.id, {
       number: f.number,
       aircraftId: f.aircraftId,
       from: f.from,
       to: f.to,
       date: f.date,
+      ...(f.departs && f.arrives ? { departs: f.departs, arrives: f.arrives } : {}),
       status: f.status,
-      plannedCapabilities: f.plannedCapabilities,
+      plannedCapabilities: planned,
+      declaredCapabilities: f.plannedCapabilities,
+      ...(c
+        ? {
+            routeCapabilities: c.requires,
+            routeNm: c.distanceNm,
+            oneEngineInopSpeedKt: c.speedKt,
+            farthestNm: c.farthest.nm,
+            farthestMinutes: c.farthest.minutes,
+            farthestLat: c.farthest.lat,
+            farthestLon: c.farthest.lon,
+            farthestAlongNm: c.farthest.alongNm,
+            farthestNearest: c.farthest.nearest,
+          }
+        : {}),
     });
     edge("FLOWN_BY", ["Flight", f.id], ["Aircraft", f.aircraftId]);
-    for (const c of f.plannedCapabilities) edge("PLANS", ["Flight", f.id], ["Capability", c]);
+    const declared = new Set<string>(f.plannedCapabilities);
+    for (const cap of planned) edge("PLANS", ["Flight", f.id], ["Capability", cap], { source: declared.has(cap) ? "plan" : "route" });
+    if (c) {
+      airportNode(f.from);
+      airportNode(f.to);
+      edge("DEPARTS", ["Flight", f.id], ["Airport", f.from]);
+      edge("ARRIVES", ["Flight", f.id], ["Airport", f.to]);
+      for (const alt of c.alternates) {
+        airportNode(alt.icao);
+        edge("ENROUTE_ALTERNATE", ["Flight", f.id], ["Airport", alt.icao], {
+          closestNm: alt.closestNm,
+          closestMinutes: alt.closestMinutes,
+          alongNm: alt.alongNm,
+          critical: c.farthest.nearest[0] === alt.icao,
+        });
+      }
+      for (const cap of c.requires) {
+        edge("ROUTE_REQUIRES", ["Flight", f.id], ["Capability", cap], {
+          farthestNm: c.farthest.nm,
+          farthestMinutes: c.farthest.minutes,
+          nearestAirport: c.farthest.nearest[0] ?? "",
+        });
+      }
+    }
   }
   for (const t of ds.fleet.techLog) {
     const typeId = typeOf.get(t.aircraftId) ?? "";

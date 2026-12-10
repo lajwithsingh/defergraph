@@ -19,9 +19,8 @@ import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { ROOT } from "../paths.js";
-import { SYSTEM_PROMPT } from "./prompt.js";
+import { AGENT_MODEL as MODEL, SYSTEM_PROMPT } from "./prompt.js";
 
-const MODEL = "claude-opus-5-5";
 const MAX_TOOL_ROUNDS = 30;
 
 const dim = (s: string) => `\x1b[2m${s}\x1b[0m`;

@@ -1,0 +1,25 @@
+# One command for judges:  docker compose up   then open http://localhost:4173
+#
+# The image builds from this repo (about 2-4 minutes the first time). The graph
+# store lives in the named volume "store", so decisions an agent records survive
+# a restart; `docker compose down -v` resets it. Frozen .rl releases are shared
+# with the host through ./build/releases.
+services:
+  defergraph:
+    build: .
+    image: defergraph:local
+    init: true
+    ports:
+      - "4173:4173"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+    volumes:
+      - store:/app/build/store
+      - ./build/releases:/app/build/releases
+    restart: unless-stopped
+
+volumes:
+  store:

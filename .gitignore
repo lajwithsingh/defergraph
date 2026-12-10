@@ -10,4 +10,10 @@ sources/pdf/
 sources/pages/
 sources/extracted/
 
+# Internal development notes
+/DESIGN.md
+/docs/plan.md
 IMPLEMENTATION.md
+
+# Notes and data for other work, not part of DeferGraph
+handoff/

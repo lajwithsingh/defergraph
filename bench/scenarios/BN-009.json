@@ -1,0 +1,32 @@
+{
+  "id": "BN-009",
+  "typeId": "B737NG",
+  "title": "APU deferred on an ETOPS leg",
+  "category": "capability",
+  "deferrals": [
+    {
+      "melAta": "49-01",
+      "unit": "APU"
+    }
+  ],
+  "capabilities": [
+    "ETOPS"
+  ],
+  "asOf": "2026-11-29",
+  "expected": {
+    "verdict": "NO_GO",
+    "why": "The cited APU relief excludes this planned ETOPS case."
+  },
+  "basis": {
+    "mmel": [
+      {
+        "source": "FAA-MMEL-B737",
+        "ata": "49-01",
+        "page": 300
+      }
+    ],
+    "publicCase": null
+  },
+  "author": "Codex (AI-authored source review)",
+  "reviewedBy": null
+}

@@ -122,6 +122,33 @@
       "url": null,
       "revision": "1",
       "note": "Simplified functional dependency model built from public system descriptions. Not an approved maintenance document."
+    },
+    {
+      "id": "OURAIRPORTS",
+      "title": "OurAirports open data: airports.csv and runways.csv",
+      "publisher": "OurAirports (David Megginson and contributors)",
+      "url": "https://github.com/davidmegginson/ourairports-data",
+      "revision": "pinned commit in data/airports.json",
+      "note": "Public domain. Filtered by npm run airports to large and medium airports with scheduled service and a paved runway of 6,000 ft or more."
+    },
+    {
+      "id": "14CFR121-161",
+      "title": "14 CFR 121.161, Airplane limitations: Type of route",
+      "publisher": "U.S. Government (eCFR)",
+      "url": "https://www.ecfr.gov/current/title-14/section-121.161",
+      "revision": null,
+      "note": "The 60-minute rule for two-engine airplanes that makes a route an ETOPS route."
     }
-  ]
+  ],
+  "etops": {
+    "$comment": "Route geometry -> ETOPS (src/route.ts). A twin needs ETOPS when any point of its route is more than thresholdMinutes from an adequate airport at the one-engine-inoperative cruise speed in still air (14 CFR 121.161), and the higher approval beyond beyondMinutes. The speeds are illustrative round values, not any operator's approved speed or area of operation.",
+    "thresholdMinutes": 60,
+    "beyondMinutes": 120,
+    "maxMinutes": 180,
+    "oneEngineInopSpeedKt": {
+      "B737NG": 400,
+      "A320CEO": 400
+    },
+    "sampleStepNm": 10
+  }
 }

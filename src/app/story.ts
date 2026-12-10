@@ -3,11 +3,10 @@
  * have never seen a rulebook. Every sentence is built from the same findings
  * and graph paths as the engineer view, so the two never disagree.
  */
-import type { Connection } from "../db.js";
-import type { DispatchReport, EvidenceItem, FlightInfo } from "../engine.js";
+import { rowText as str, type Connection } from "../db.js";
+import type { DispatchReport, EvidenceItem, FlightInfo, listOpenWriteUps } from "../engine.js";
 import { AIRPORTS, plainCapability, plainSystem } from "./plain.js";
 
-const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 const KEYWORDS = new Set(["REQUIRED_FOR", "GOVERNED_BY", "PROHIBITS", "REQUIRED_BY"]);
 
 export interface StoryStep {
@@ -229,7 +228,8 @@ export function buildReasons(conn: Connection, report: DispatchReport, flightNee
   return { reasons, watch };
 }
 
-export function brokenList(conn: Connection, report: DispatchReport, asOf: string): BrokenItem[] {
+export function brokenList(report: DispatchReport, writeUps: ReturnType<typeof listOpenWriteUps>): BrokenItem[] {
+  const asOf = report.asOf;
   const items: BrokenItem[] = report.openDeferrals.map((d) => ({
     id: d.id,
     kind: "deferral",
@@ -240,25 +240,15 @@ export function brokenList(conn: Connection, report: DispatchReport, asOf: strin
     since: d.discoveredOn,
     status: d.dueOn < asOf ? "expired" : d.dueOn === asOf ? "expiring" : "allowed",
   }));
-  const writeUps = conn.query(
-    `MATCH (t:TechLogEntry {status: 'OPEN'})-[:WRITTEN_UP_ON]->(:Aircraft {id: $a})
-     WHERE t.reportedOn <= $asOf
-     RETURN t.id AS id, t.text AS text, t.reportedOn AS on, t.reportedBy AS by,
-            COLLECT { MATCH (t)-[:ABOUT]->(s:System) RETURN s.id + '|' + s.name } AS systems`,
-    { a: report.aircraftId, asOf },
-  ).rows;
   for (const w of writeUps) {
-    const parts = (w.systems as string[]).map((s) => {
-      const [id, name] = s.split("|");
-      return plainSystem(id ?? "", name ?? "");
-    });
+    const parts = w.systems.map(({ id, name }) => plainSystem(id, name));
     items.push({
-      id: str(w.id),
+      id: w.id,
       kind: "writeup",
-      system: ((w.systems as string[])[0] ?? "").split("|")[0] ?? "",
+      system: w.systems[0]?.id ?? "",
       part: parts.join(", ") || "a reported fault",
-      detail: `${str(w.by)} reported: "${str(w.text).split(/(?<=\.)\s/)[0]}"`,
-      since: str(w.on),
+      detail: `${w.by} reported: "${w.text.split(/(?<=\.)\s/)[0]}"`,
+      since: w.on,
       status: "open",
     });
   }

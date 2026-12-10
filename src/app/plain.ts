@@ -109,4 +109,10 @@ export const AIRPORTS: Record<string, string> = {
   LEMD: "Madrid",
   EDDF: "Frankfurt",
   LIRF: "Rome",
+  KLAS: "Las Vegas",
+  KPHX: "Phoenix",
+  KPDX: "Portland",
+  PHOG: "Maui",
+  EHAM: "Amsterdam",
+  LSZH: "Zurich",
 };

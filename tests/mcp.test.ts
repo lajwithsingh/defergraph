@@ -44,7 +44,7 @@ describe("MCP server", () => {
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name).sort();
     expect(names).toEqual(
-      ["check_aircraft", "check_flight", "fleet_forecast", "fleet_overview", "find_mel_items", "get_evidence", "mel_item", "open_asset", "record_decision", "rehearse_changes", "run_cypher", "search", "ways_to_go"].sort(),
+      ["check_aircraft", "check_flight", "compare_recovery", "fleet_forecast", "fleet_overview", "fleet_schedule", "find_mel_items", "get_evidence", "mel_item", "open_asset", "record_decision", "rehearse_changes", "route_check", "run_cypher", "search", "swap_options", "ways_to_go"].sort(),
     );
     const writing = tools.filter((t) => t.annotations?.readOnlyHint === false).map((t) => t.name);
     expect(writing).toEqual(["record_decision"]);
@@ -63,7 +63,7 @@ describe("MCP server", () => {
   it("fleet_forecast shows DG-A320-02 grounded by its expired deferral", async () => {
     const { json } = await call("fleet_forecast", { from: "2026-11-29", days: 2 });
     const rows = json as unknown as { aircraftId: string; cells: { date: string; verdict: string; reasons: string[] }[] }[];
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(10);
     const a320 = rows.find((r) => r.aircraftId === "DG-A320-02")!;
     expect(a320.cells.map((c) => c.date)).toEqual(["2026-11-29", "2026-11-30"]);
     expect(a320.cells[0]).toMatchObject({ verdict: "NO_GO" });
@@ -71,12 +71,16 @@ describe("MCP server", () => {
   });
 
   it("fleet_overview shows the open write-up and the planned Honolulu flight", async () => {
-    const { json } = await call("fleet_overview");
-    const b738 = (json as unknown as { aircraftId: string; openWriteUps: string[]; plannedFlights: string[] }[]).find(
-      (a) => a.aircraftId === "DG-B738-01",
-    );
+    async function overview(asOf: string) {
+      const { json } = await call("fleet_overview", { asOf });
+      return (json as unknown as { aircraftId: string; openWriteUps: string[]; plannedFlights: string[] }[])
+        .find((a) => a.aircraftId === "DG-B738-01");
+    }
+    const b738 = await overview("2026-11-29");
     expect(b738?.openWriteUps.join(" ")).toContain("TL-0003");
     expect(b738?.plannedFlights.join(" ")).toContain("DG101-20261130");
+    const beforeReport = await overview("2026-11-28");
+    expect(beforeReport?.openWriteUps.join(" ")).not.toContain("TL-0003");
   });
 
   it("check_flight returns NO_GO with graph paths", async () => {
@@ -186,7 +190,7 @@ describe("MCP server", () => {
     expect(String(json)).toContain("24-01-02");
   });
 
-  it("flags a write-up deferred under an item that does not cover it", async () => {
+  it.skipIf(!HAS_MMEL)("flags a write-up deferred under an item that does not cover it", async () => {
     // TL-0003 reports IDG-1 (high oil temperature); 24-03-02 only covers the DRIVE lights.
     const { json } = await call("rehearse_changes", {
       aircraftId: "DG-B738-01",
@@ -206,11 +210,18 @@ describe("MCP server", () => {
     expect(ev.find((e) => e.assetId === "AST-0007")?.via.slice(0, 3)).toEqual(["DG101-20261130", "FLOWN_BY", "DG-B738-01"]);
   });
 
-  it("search can keep only one aircraft type's MMEL rows", async () => {
+  it.skipIf(!HAS_MMEL)("search can keep only one aircraft type's MMEL rows", async () => {
     const { json } = await call("search", { query: "generator drive", aircraftType: "B737NG" });
-    const reliefs = (json as unknown as { mmelReliefs: { id: string }[] }).mmelReliefs;
+    const reliefs = (json as unknown as { mmelReliefs: { id: string; item: string; aircraftType: string }[] }).mmelReliefs;
     expect(reliefs.length).toBeGreaterThan(0);
-    expect(reliefs.every((r) => r.id.startsWith("B737NG/"))).toBe(true);
+    expect(reliefs.every((r) => r.aircraftType === "B737NG" && r.id.startsWith(`B737NG/${r.item}/`))).toBe(true);
+    const first = reliefs[0]!;
+    const detail = (await call("mel_item", { aircraftType: first.aircraftType, item: first.item })).json;
+    expect(detail.reliefs).toEqual(expect.arrayContaining([expect.objectContaining({
+      id: first.id, pageAsset: expect.stringMatching(/^PAGE\/B737NG\//),
+    })]));
+    const pump = (await call("mel_item", { aircraftType: "B737NG", item: "28-02" })).json;
+    expect(pump.procedures).toEqual(expect.arrayContaining([expect.objectContaining({ kind: "M", text: expect.any(String) })]));
   });
 
   it("open_asset returns a real image the model can look at", async () => {

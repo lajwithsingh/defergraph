@@ -12,25 +12,13 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { DOCUMENTS } from "./mmel-documents.js";
+
+export { DOCUMENTS } from "./mmel-documents.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PDF_DIR = join(ROOT, "sources", "pdf");
 const OUT_DIR = join(ROOT, "sources", "extracted");
-
-export const DOCUMENTS = [
-  {
-    typeId: "B737NG",
-    file: "B737_MMEL_Rev_63_Draft_02_10_2026.pdf",
-    url: "https://www.boeing.com/content/dam/boeing/boeingdotcom/commercial/mmel/B737_MMEL_Rev_63_Draft_02_10_2026.pdf",
-    sha256: "48d2fb3b4d5bb9488284b5d07edf3149736155176405325ac044280fba562039",
-  },
-  {
-    typeId: "A320CEO",
-    file: "MMEL_A-320_Rev_31_Draft.pdf",
-    url: "https://www.faa.gov/aircraft/draft_docs/mmel/MMEL_A-320_Rev_31_Draft.pdf",
-    sha256: "a444ab81540f8482ff6c4434dcd8e386ece1de18aa16632717db7d12ef7a8c28",
-  },
-] as const;
 
 const sha256 = (buf: Buffer) => createHash("sha256").update(buf).digest("hex");
 

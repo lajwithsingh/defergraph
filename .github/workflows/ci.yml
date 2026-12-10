@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+  DO_NOT_TRACK: "1"
+  RELATE_TELEMETRY: "0"
+  RELATE_VERSION: v1.4.0
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # The relate CLI runs the live-follower tests; pinned, because the install script always takes the latest.
+      - name: Relate CLI (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/relate" "https://github.com/relatedb/relate/releases/download/$RELATE_VERSION/relate-linux-amd64"
+          chmod +x "$RUNNER_TEMP/relate" && echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Relate CLI (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/relate" "https://github.com/relatedb/relate/releases/download/$RELATE_VERSION/relate-darwin-arm64"
+          chmod +x "$RUNNER_TEMP/relate" && echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      # Full MMELs on Linux; the other runners test the curated layer, which must pass on its own.
+      - name: Fetch and extract the MMELs
+        if: runner.os == 'Linux'
+        continue-on-error: true # a publisher site being down must not turn CI red; the curated layer is still tested
+        run: npm run mmel
+
+      - run: npm run typecheck
+      - run: npm run validate
+      - run: npm test
+      - run: npm run judge:check
+
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build -t defergraph:ci .
+      - name: Start it and wait until healthy
+        run: |
+          docker run -d --name dg -p 4173:4173 defergraph:ci
+          for i in $(seq 1 60); do curl -fs localhost:4173/api/health > /dev/null && break; sleep 2; done
+          curl -fs localhost:4173/api/health
+          curl -fs localhost:4173/api/route/DG101-20261130 | grep -q ETOPS_BEYOND_120
+          curl -fs localhost:4173/api/fleet | grep -q DG101-20261130
+      - if: always()
+        run: docker logs dg || true

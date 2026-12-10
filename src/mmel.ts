@@ -8,7 +8,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import type { GraphEdge, GraphNode, Issue, Label, Props } from "./dataset.js";
+import type { Issue } from "./dataset.js";
+import { graphBuilder, type Graph, type GraphEdge, type GraphNode } from "./graph.js";
 import { HARD_CONFIDENCE, type MentionLink } from "./links.js";
 
 const ExtractedRelief = z.object({
@@ -204,9 +205,7 @@ export function procedureEdges(nodes: GraphNode[], itemId: string, ata: string, 
 
 const toInt = (s: string) => (/^\d+$/.test(s) ? Number(s) : null);
 
-export interface MmelGraph {
-  nodes: GraphNode[];
-  edges: GraphEdge[];
+export interface MmelGraph extends Graph {
   generatedItems: number;
 }
 
@@ -221,11 +220,7 @@ export function buildMmelGraph(
   curated: Set<string>,
   links: MentionLink[] = [],
 ): MmelGraph {
-  const nodes: GraphNode[] = [];
-  const edges: GraphEdge[] = [];
-  const node = (label: Label, id: string, props: Props) => nodes.push({ label, id, props });
-  const edge = (type: string, from: [Label, string], to: [Label, string], props: Props = {}) =>
-    edges.push({ type, from: { label: from[0], id: from[1] }, to: { label: to[0], id: to[1] }, props });
+  const { nodes, edges, node, edge } = graphBuilder();
   const t = mmel.typeId;
   let generatedItems = 0;
 

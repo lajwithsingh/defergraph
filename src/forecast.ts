@@ -4,8 +4,8 @@
  * the morning it matters.
  */
 import { addDays } from "./dataset.js";
-import type { Connection } from "./db.js";
-import { evaluateDispatch, evaluateFlight, listOpenDeferrals, type DispatchReport, type Verdict } from "./engine.js";
+import { rowText as str, type Connection } from "./db.js";
+import { evaluateDispatch, evaluateFlight, findingCodes, listAircraft, listOpenDeferrals, VERDICT_SEVERITY, type DispatchReport, type Verdict } from "./engine.js";
 
 export interface ForecastCell {
   /** YYYY-MM-DD */
@@ -26,15 +26,8 @@ export interface ForecastRow {
   cells: ForecastCell[];
 }
 
-const BADNESS: Record<Verdict, number> = { GO: 0, HOLD: 1, NO_GO: 2 };
-
-const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
-
 export function forecast(conn: Connection, from: string, days = 7): ForecastRow[] {
-  const aircraft = conn
-    .query("MATCH (a:Aircraft)-[:OF_TYPE]->(t:AircraftType) RETURN a.id AS id, t.id AS typeId ORDER BY id")
-    .rows.map((r) => ({ id: str(r.id), typeId: str(r.typeId) }));
-  return aircraft.map(({ id, typeId }) => {
+  return listAircraft(conn).map(({ id, typeId }) => {
     const deferrals = listOpenDeferrals(conn, id);
     const cells: ForecastCell[] = [];
     for (let i = 0; i < days; i++) {
@@ -46,10 +39,8 @@ export function forecast(conn: Connection, from: string, days = 7): ForecastRow[
       const reports: DispatchReport[] = flightIds.length
         ? flightIds.map((f) => evaluateFlight(conn, f, { asOf: date }))
         : [evaluateDispatch(conn, id, { asOf: date, plannedCapabilities: [] })];
-      const verdict = reports.map((r) => r.verdict).reduce((a, b) => (BADNESS[b] > BADNESS[a] ? b : a), "GO" as Verdict);
-      const reasons = [
-        ...new Set(reports.flatMap((r) => r.findings.filter((f) => f.level !== "INFO").map((f) => `${f.level}:${f.code}`))),
-      ].sort();
+      const verdict = reports.map((r) => r.verdict).reduce((a, b) => (VERDICT_SEVERITY[b] > VERDICT_SEVERITY[a] ? b : a), "GO" as Verdict);
+      const reasons = findingCodes(reports.flatMap((r) => r.findings));
       cells.push({ date, verdict, flightIds, reasons, dueToday: deferrals.filter((d) => d.dueOn === date).map((d) => d.id) });
     }
     return { aircraftId: id, typeId, cells };

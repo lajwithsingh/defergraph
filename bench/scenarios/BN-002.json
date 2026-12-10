@@ -1,0 +1,34 @@
+{
+  "id": "BN-002",
+  "typeId": "B737NG",
+  "title": "Both engine-driven generators deferred",
+  "category": "combination",
+  "deferrals": [
+    {
+      "melAta": "24-01-02",
+      "unit": "IDG-1"
+    },
+    {
+      "melAta": "24-01-02",
+      "unit": "IDG-2"
+    }
+  ],
+  "capabilities": [],
+  "asOf": "2026-11-29",
+  "expected": {
+    "verdict": "NO_GO",
+    "why": "The draft relief requires one engine-driven generator to remain operative."
+  },
+  "basis": {
+    "mmel": [
+      {
+        "source": "FAA-MMEL-B737",
+        "ata": "24-01-02",
+        "page": 118
+      }
+    ],
+    "publicCase": null
+  },
+  "author": "Codex (AI-authored source review)",
+  "reviewedBy": null
+}

@@ -6,20 +6,28 @@
  * exactly the same code. Results are trimmed to what an agent needs to reason
  * and cite: verdicts, findings with their graph paths, ids and file paths.
  */
-import { readFileSync, existsSync } from "node:fs";
-import { extname, resolve, sep } from "node:path";
+import { readFileSync } from "node:fs";
+import { extname } from "node:path";
 import { z } from "zod";
+import { findAsset, resolveAssetFile } from "../asset-file.js";
+import { filterSchedule, fleetSchedule, swapOptions } from "../schedule.js";
 import { waysToGo } from "../ways.js";
+import { compareRecovery, traceRecoverySwap } from "../recovery.js";
 import { forecast } from "../forecast.js";
-import { inTransaction, rehearse, type Connection } from "../db.js";
+import { rowText as str, inTransaction, rehearse, type Connection } from "../db.js";
 import {
   evaluateDispatch,
   evaluateFlight,
   flightCheckDate,
   getFlight,
   getEvidence,
+  getRouteView,
   findMelItems,
+  listAircraft,
+  listOpenWriteUps,
+  listPlannedFlights,
   rehearseChanges,
+  rehearsalChanges,
   searchEvidence,
   type DispatchReport,
 } from "../engine.js";
@@ -27,7 +35,6 @@ import {
 const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Evaluation date, YYYY-MM-DD");
 const Capability = z.enum(["ETOPS", "ETOPS_BEYOND_120", "RVSM", "CAT_IIIA", "KNOWN_ICING"]);
 
-const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 /** A dispatch report trimmed for an agent: what was decided, and the graph paths that decided it. */
 function summarize(r: DispatchReport) {
@@ -82,6 +89,8 @@ export interface ToolContext {
   queryVector?: number[];
   /** Public demo: tools with writes: true are refused. */
   readOnly?: boolean;
+  /** Set by the Dispatch board when a person records a decision in the UI. */
+  decisionAuthor?: "dispatch board";
 }
 
 export const READ_ONLY_MESSAGE = "Read-only demo. Run it locally to record changes.";
@@ -117,18 +126,8 @@ export const TOOLS = [
     writes: false,
     run(conn, input, ctx) {
       const asOf = input.asOf ?? ctx.today();
-      const aircraft = conn.query("MATCH (a:Aircraft) RETURN a.id AS id ORDER BY id").rows.map((r) => str(r.id));
-      return aircraft.map((id) => {
+      return listAircraft(conn).map(({ id }) => {
         const r = evaluateDispatch(conn, id, { asOf });
-        const flights = conn.query(
-          `MATCH (f:Flight {status: 'PLANNED'})-[:FLOWN_BY]->(:Aircraft {id: $id})
-           RETURN f.id AS id, f.from AS from, f.to AS to, f.date AS date, f.plannedCapabilities AS caps ORDER BY date, id`,
-          { id },
-        ).rows;
-        const writeUps = conn.query(
-          `MATCH (t:TechLogEntry {status: 'OPEN'})-[:WRITTEN_UP_ON]->(:Aircraft {id: $id}) RETURN t.id AS id, t.text AS text`,
-          { id },
-        ).rows;
         return {
           aircraftId: id,
           type: r.typeId,
@@ -136,9 +135,9 @@ export const TOOLS = [
           noGoReasons: r.findings.filter((f) => f.level === "NO_GO").map((f) => f.code),
           holdReasons: r.findings.filter((f) => f.level === "HOLD").map((f) => f.code),
           openDeferrals: r.openDeferrals.map((d) => `${d.id} ${d.ata} ${d.title} (cat ${d.category}, due ${d.dueOn})`),
-          openWriteUps: writeUps.map((w) => `${str(w.id)}: ${str(w.text)}`),
+          openWriteUps: listOpenWriteUps(conn, id, asOf).map((w) => `${w.id}: ${w.text}`),
           lostCapabilities: r.lostCapabilities.map((c) => c.id),
-          plannedFlights: flights.map((f) => `${str(f.id)} ${str(f.from)}-${str(f.to)} ${str(f.date)} needs [${(f.caps as string[]).join(", ")}]`),
+          plannedFlights: listPlannedFlights(conn, id).map((f) => `${f.id} ${f.from}-${f.to} ${f.date} needs [${f.plannedCapabilities.join(", ")}]`),
         };
       });
     },
@@ -180,6 +179,29 @@ export const TOOLS = [
   }),
 
   def({
+    name: "compare_recovery",
+    title: "Compare flight recovery plans",
+    description:
+      "Compare repairs and tail swaps against the same scheduled flights. Returns recommendations, assignments, verdicts and blocker paths. With traceSwap, return the selected swap's connected rotations, inherited write-ups, source files and baseline rule paths. Give a query to see which connected records were also found by search. Every simulation rolls back.",
+    input: {
+      flightId: z.string().describe("Scheduled flight id, for example DG101-20261130"),
+      asOf: IsoDate.optional(),
+      traceSwap: z.string().max(128).optional().describe("Selected swap plan id from a comparison, for example swap:DG-B738-03"),
+      query: z.string().trim().max(120).optional().describe("Optional evidence search phrase for the selected swap"),
+    },
+    writes: false,
+    embedText(_conn, input) {
+      return input.traceSwap ? input.query : undefined;
+    },
+    run(conn, input, ctx) {
+      const asOf = input.asOf ?? ctx.today();
+      return input.traceSwap === undefined
+        ? compareRecovery(conn, input.flightId, asOf)
+        : traceRecoverySwap(conn, input.flightId, input.traceSwap, asOf, input.query, ctx.queryVector);
+    },
+  }),
+
+  def({
     name: "fleet_forecast",
     title: "Fleet forecast",
     description:
@@ -191,6 +213,51 @@ export const TOOLS = [
     writes: false,
     run(conn, input, ctx) {
       return forecast(conn, input.from ?? ctx.today(), input.days ?? 7);
+    },
+  }),
+
+  def({
+    name: "fleet_schedule",
+    title: "Fleet schedule",
+    description:
+      "The fleet's flights with times (UTC) for the next days, one row per aircraft, each flight checked GO, HOLD or NO_GO. Use it to see which aircraft are busy, which are free, and which flights cannot go.",
+    input: {
+      from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("First day, YYYY-MM-DD (default: today)"),
+      days: z.number().int().min(1).max(7).optional().describe("Number of days (default 3)"),
+      flightIds: z.array(z.string()).max(1000).optional().describe("Only return these flights from the window"),
+      aircraftId: z.string().optional().describe("Only return this aircraft"),
+    },
+    writes: false,
+    run(conn, input, ctx) {
+      const from = input.from ?? ctx.today();
+      const rows = fleetSchedule(conn, from, input.days ?? 3, ctx.today());
+      return filterSchedule(rows, input);
+    },
+  }),
+
+  def({
+    name: "swap_options",
+    title: "Swap aircraft to save a flight",
+    description:
+      "For a flight that cannot go, list same-type aircraft that are on the ground at its airport in time, and what happens if the two aircraft swap the rest of their lines. Every moved flight is checked in a rolled-back Relate transaction. Full means every moved flight is GO. Partial means the target is GO or HOLD and at least one moved flight still needs attention. None means the target remains NO_GO.",
+    input: { flightId: z.string().describe("Flight id, for example DG121-20261130") },
+    writes: false,
+    run(conn, input, ctx) {
+      return swapOptions(conn, input.flightId, { asOf: ctx.today() });
+    },
+  }),
+
+  def({
+    name: "route_check",
+    title: "Why a route needs ETOPS",
+    description:
+      "Explain a flight's ETOPS requirement from real airport data (OurAirports, public domain): the great-circle distance, the point farthest from any adequate airport, the minutes on one engine to get there, and the en-route alternates. Shows which capabilities the route itself requires and any the flight plan left out.",
+    input: { flightId: z.string().describe("Flight id, for example DG101-20261130") },
+    writes: false,
+    run(conn, input) {
+      const view = getRouteView(conn, input.flightId);
+      if (!view) throw new Error(`No route check for ${input.flightId}: unknown flight, or an airport missing from data/airports.json`);
+      return view;
     },
   }),
 
@@ -293,16 +360,7 @@ export const TOOLS = [
       const res = rehearseChanges(
         conn,
         aircraftId,
-        {
-          defer: (input.defer ?? []).map((d) => ({
-            melAta: d.melItem,
-            ...(d.unit ? { unit: d.unit } : {}),
-            ...(d.techLogId ? { techLogId: d.techLogId } : {}),
-            discoveredOn: asOf,
-          })),
-          close: input.repair ?? [],
-          rectify: input.rectify ?? [],
-        },
+        rehearsalChanges(input, asOf),
         { asOf, plannedCapabilities: capabilities },
       );
       return {
@@ -322,10 +380,10 @@ export const TOOLS = [
     name: "mel_item",
     title: "Read an MEL item",
     description:
-      "The real MMEL item for an aircraft type: every relief row with its category, installed and required counts, remarks, parsed conditions, altitude limit, prohibited capabilities, the items its conditions point at, and the page snapshot asset for each row.",
+      "The MMEL item for an aircraft type: its relief rows, quantities, remarks, conditions, linked items, page snapshots and modeled maintenance and operations procedures.",
     input: {
       aircraftType: z.enum(["B737NG", "A320CEO"]),
-      item: z.string().describe("MEL item number, for example 24-01-02"),
+      item: z.string().trim().min(1).max(80).describe("MEL item number, for example 24-01-02"),
     },
     writes: false,
     run(conn, input) {
@@ -334,6 +392,7 @@ export const TOOLS = [
         `MATCH (m:MelItem {id: $id})
          RETURN m.ata AS ata, m.title AS title, m.category AS category, m.installed AS installed, m.required AS required,
                 m.origin AS origin, m.verification AS verification,
+                COLLECT { MATCH (m)-[c:CITES]->(s:Source) RETURN { title: s.title, url: s.url, page: c.page } } AS sources,
                 COLLECT { MATCH (m)-[:GOVERNS]->(s:System) RETURN s.code ORDER BY s.code } AS unitsForWhatIf,
                 COLLECT { MATCH (m)-[:PROHIBITS]->(c:Capability) RETURN c.id } AS prohibits,
                 COLLECT { MATCH (m)-[:SELECTED_RELIEF]->(r:Relief) RETURN r.id } AS selected`,
@@ -360,11 +419,16 @@ export const TOOLS = [
                 r.maxFlightLevel AS maxFlightLevel, r.repairLimit AS repairLimit, r.pageLabel AS pageLabel, p.id AS pageAsset,
                 COLLECT { MATCH (r)-[:PROHIBITS]->(c:Capability) RETURN c.id } AS prohibits,
                 COLLECT { MATCH (r)-[q:REQUIRES_ITEM|CONSIDERS_INOP_ITEM]->(t:MelItem)
-                          RETURN {kind: type(q), item: t.ata, title: t.title, phrase: q.phrase, confidence: q.confidence} } AS links
+                          RETURN {kind: type(q), item: t.ata, title: t.title, phrase: q.phrase, hard: q.hard, confidence: q.confidence} } AS links
          ORDER BY h.order`,
         { id },
       ).rows;
-      return { ...item, reliefs };
+      const procedures = conn.query(
+        `MATCH (:MelItem {id: $id})-[r:REQUIRES_PROCEDURE]->(p:Procedure)
+         RETURN p.kind AS kind, p.text AS text ORDER BY kind, r.order`,
+        { id },
+      ).rows;
+      return { ...item, aircraftType: input.aircraftType, reliefs, procedures };
     },
   }),
 
@@ -405,27 +469,21 @@ export const TOOLS = [
     input: { assetId: z.string().describe("AST-0003 or PAGE/B737NG/300") },
     writes: false,
     run(conn, input, ctx): ToolOutput {
-      const row = conn.query(
-        `MATCH (a:Asset {id: $id})
-         RETURN a.kind AS kind, a.title AS title, a.path AS path, a.mime AS mime, a.text AS text, a.sha256 AS sha256`,
-        { id: input.assetId },
-      ).rows[0];
-      if (!row) throw new Error(`No asset ${input.assetId}`);
-      const rel = str(row.path);
-      const abs = resolve(ctx.root, rel);
-      // The path comes from the graph, but never read outside the project.
-      if (!abs.startsWith(resolve(ctx.root) + sep)) throw new Error(`Refusing to open ${rel} outside the project`);
-      const meta = { assetId: input.assetId, kind: str(row.kind), title: str(row.title), path: rel, mime: str(row.mime) };
-      if (!existsSync(abs)) return { json: { ...meta, error: "file not found on this machine" } };
-      const kind = str(row.kind);
+      const asset = findAsset(conn, input.assetId);
+      if (!asset) throw new Error(`No asset ${input.assetId}`);
+      const { text, ...meta } = asset;
+      const { kind, path, mime } = meta;
+      const entry = resolveAssetFile(ctx.root, path);
+      if (entry.status === "outside") throw new Error(`Refusing to open ${path} outside the project`);
+      if (entry.status === "missing") return { json: { ...meta, error: "file not found on this machine" } };
       if (kind === "image" || kind === "page") {
         return {
-          json: { ...meta, caption: str(row.text) },
-          images: [{ kind: "image", mimeType: str(row.mime), base64: readFileSync(abs).toString("base64") }],
+          json: { ...meta, caption: text },
+          images: [{ kind: "image", mimeType: mime, base64: readFileSync(entry.file).toString("base64") }],
         };
       }
-      if (kind === "document" && extname(abs) === ".md") return { json: { ...meta, content: readFileSync(abs, "utf8") } };
-      return { json: { ...meta, content: str(row.text), note: kind === "audio" ? "transcript of the recording" : undefined } };
+      if (kind === "document" && extname(path) === ".md") return { json: { ...meta, content: readFileSync(entry.file, "utf8") } };
+      return { json: { ...meta, content: text, note: kind === "audio" ? "transcript of the recording" : undefined } };
     },
   }),
 
@@ -449,9 +507,9 @@ export const TOOLS = [
         const id = `DEC-${String(n).padStart(4, "0")}`;
         conn.query(
           `MATCH (s {id: $subject})
-           CREATE (d:Decision {id: $id, verdict: $verdict, summary: $summary, decidedAt: $at, decidedBy: 'agent'})
+           CREATE (d:Decision {id: $id, verdict: $verdict, summary: $summary, decidedAt: $at, decidedBy: $author})
            CREATE (d)-[:DECIDES]->(s)`,
-          { subject: input.subjectId, id, verdict: input.verdict, summary: input.summary, at: `${ctx.today()}` },
+          { subject: input.subjectId, id, verdict: input.verdict, summary: input.summary, at: ctx.today(), author: ctx.decisionAuthor ?? "agent" },
         );
         const cited = conn.query(
           `MATCH (d:Decision {id: $id})
@@ -471,7 +529,7 @@ export const TOOLS = [
     name: "run_cypher",
     title: "Read-only Cypher",
     description:
-      "Run one read-only Cypher 25 query against the graph for questions the other tools do not cover. It runs inside a transaction that is always rolled back, so it cannot change anything; results are capped at 50 rows. Labels: Aircraft, Flight, TechLogEntry, Deferral, MelItem, Relief, System, Capability, Asset, Decision, Source.",
+      "Run one read-only Cypher 25 query against the graph for questions the other tools do not cover. It runs inside a transaction that is always rolled back, so it cannot change anything; results are capped at 50 rows. Labels: Aircraft, Flight, Airport, TechLogEntry, Deferral, MelItem, Relief, System, Capability, Asset, Decision, Source.",
     input: {
       query: z.string().min(6),
       params: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),

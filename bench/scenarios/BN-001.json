@@ -1,0 +1,39 @@
+{
+  "id": "BN-001",
+  "typeId": "B737NG",
+  "title": "APU and engine 1 generator deferred",
+  "category": "combination",
+  "deferrals": [
+    {
+      "melAta": "49-01",
+      "unit": "APU"
+    },
+    {
+      "melAta": "24-01-02",
+      "unit": "IDG-1"
+    }
+  ],
+  "capabilities": [],
+  "asOf": "2026-11-29",
+  "expected": {
+    "verdict": "NO_GO",
+    "why": "The engine-generator relief depends on the APU generator being available throughout the simulated flight."
+  },
+  "basis": {
+    "mmel": [
+      {
+        "source": "FAA-MMEL-B737",
+        "ata": "24-01-02",
+        "page": 118
+      },
+      {
+        "source": "FAA-MMEL-B737",
+        "ata": "49-01",
+        "page": 300
+      }
+    ],
+    "publicCase": null
+  },
+  "author": "Codex (AI-authored source review)",
+  "reviewedBy": null
+}

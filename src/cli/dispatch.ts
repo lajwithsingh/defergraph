@@ -55,7 +55,7 @@ try {
           .filter(Boolean),
     ...(values["as-of"] ? { asOf: values["as-of"] } : flight ? { asOf: flight.date } : {}),
   };
-  if (flight) console.log(`Flight ${flight.number} ${flight.from}-${flight.to} on ${flight.date} (${flight.status})\n`);
+  if (flight && !values.json) console.log(`Flight ${flight.number} ${flight.from}-${flight.to} on ${flight.date} (${flight.status})\n`);
   if (values["what-if"]) {
     const [melAta, unit] = values["what-if"].split(":");
     if (!melAta) throw new Error("--what-if expects <MEL-ITEM>[:<UNIT>], for example 24-01-02:IDG-1 or 23-02-01-01");

@@ -29,7 +29,8 @@ async function appRunning(): Promise<boolean> {
 }
 
 async function remoteRunner(): Promise<ToolRunner> {
-  const client = new Client({ name: "defergraph-stdio-bridge", version: "0.2.0" });
+  const identity = mcp.server.getClientVersion();
+  const client = new Client(identity ?? { name: "defergraph-stdio-bridge", version: "0.2.0" });
   await client.connect(new StreamableHTTPClientTransport(new URL(`${appUrl}/mcp`)));
   return async (name, input) => (await client.callTool({ name, arguments: input as Record<string, unknown> })) as ToolResult;
 }
@@ -80,6 +81,7 @@ const run: ToolRunner = async (name, input) => {
   }
 };
 
-await createServerWith(run).connect(new StdioServerTransport());
+const mcp = createServerWith(run);
+await mcp.connect(new StdioServerTransport());
 // stdout carries the protocol; diagnostics go to stderr.
 console.error(`defergraph MCP server ready (store ${store}, opened on first use; app ${appUrl})`);

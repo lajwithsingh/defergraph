@@ -9,6 +9,9 @@ import type { Graph, GraphEdge, GraphNode, Label } from "./dataset.js";
 
 export type { Connection };
 
+/** Read an optional text value from a Relate result row. */
+export const rowText = (value: unknown): string => String(value ?? "");
+
 export const SCHEMA_PATH = fileURLToPath(new URL("../schema/schema.cypher", import.meta.url));
 
 export interface Store {

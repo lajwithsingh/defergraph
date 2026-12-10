@@ -23,7 +23,7 @@ const cell = (aircraft: string, date: string) => rows.find((r) => r.aircraftId =
 
 describe("7-day fleet forecast", () => {
   it("has one row per aircraft and one cell per day", () => {
-    expect(rows.map((r) => r.aircraftId)).toEqual(["DG-A320-01", "DG-A320-02", "DG-B738-01", "DG-B738-02"]);
+    expect(rows.map((r) => r.aircraftId)).toEqual(["DG-A320-01", "DG-A320-02", "DG-A320-03", "DG-A320-04", "DG-B738-01", "DG-B738-02", "DG-B738-03", "DG-B738-04", "DG-B738-05", "DG-B738-06"]);
     for (const r of rows) {
       expect(r.cells.map((c) => c.date)).toEqual([0, 1, 2, 3, 4, 5, 6].map((i) => addDays(FROM, i)));
     }
@@ -33,7 +33,7 @@ describe("7-day fleet forecast", () => {
     const c = cell("DG-A320-02", "2026-11-29");
     expect(c.verdict).toBe("NO_GO");
     expect(c.reasons).toContain("NO_GO:DEFERRAL_EXPIRED");
-    expect(c.flightIds).toEqual(["DG402-20261129"]);
+    expect(c.flightIds).toEqual(["DG402-20261129", "DG403-20261129"]);
   });
 
   it("marks each open deferral on the day it falls due", () => {
@@ -49,7 +49,7 @@ describe("7-day fleet forecast", () => {
 
   it("takes the worst verdict of the day's flights, and keeps reasons sorted without INFO", () => {
     const c = cell("DG-B738-01", "2026-11-30");
-    expect(c.flightIds).toEqual(["DG101-20261130", "DG102-20261130"]);
+    expect(c.flightIds).toEqual(["DG101-20261130", "DG102-20261130", "DG105-20261130"]);
     expect(c.verdict).toBe("NO_GO");
     expect(c.reasons).toContain("NO_GO:CAPABILITY_LOST");
     for (const r of rows) {

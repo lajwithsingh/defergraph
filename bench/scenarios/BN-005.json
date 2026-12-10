@@ -1,0 +1,30 @@
+{
+  "id": "BN-005",
+  "typeId": "B737NG",
+  "title": "One engine generator deferred with APU available",
+  "category": "control",
+  "deferrals": [
+    {
+      "melAta": "24-01-02",
+      "unit": "IDG-1"
+    }
+  ],
+  "capabilities": [],
+  "asOf": "2026-11-29",
+  "expected": {
+    "verdict": "GO",
+    "why": "One engine-driven generator remains available and this non-ETOPS control assumes the specified APU and procedural conditions are met."
+  },
+  "basis": {
+    "mmel": [
+      {
+        "source": "FAA-MMEL-B737",
+        "ata": "24-01-02",
+        "page": 118
+      }
+    ],
+    "publicCase": null
+  },
+  "author": "Codex (AI-authored source review)",
+  "reviewedBy": null
+}

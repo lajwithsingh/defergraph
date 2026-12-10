@@ -3,7 +3,7 @@
  * that produced the verdict, with readable names. Every edge comes from a path
  * the engine already cites, so the picture and the reasons always agree.
  */
-import type { Connection } from "../db.js";
+import { rowText as str, type Connection } from "../db.js";
 import type { DispatchReport } from "../engine.js";
 
 export type NodeKind =
@@ -44,7 +44,6 @@ const RELATION_LABEL: Record<string, string> = {
   REQUIRED_BY: "required by",
 };
 
-const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 /** Readable names for graph ids, straight from the graph. */
 export function describeIds(conn: Connection, ids: string[]): Map<string, { label: string; detail: string; kind: NodeKind }> {

@@ -29,8 +29,13 @@ try {
   );
   if (!values["no-embeddings"]) {
     // The first build downloads the 23 MB embedding model into build/models; later builds are offline.
-    const e = await addEmbeddings(conn);
-    console.log(`Embeddings: ${e.embedded} vectors (${e.fromCache} cached, ${e.newlyComputed} computed) in ${e.ms} ms`);
+    try {
+      const e = await addEmbeddings(conn);
+      console.log(`Embeddings: ${e.embedded} vectors (${e.fromCache} cached, ${e.newlyComputed} computed) in ${e.ms} ms`);
+    } catch (err) {
+      // Meaning search is an extra: without the model (offline, first run) the graph and keyword search still work.
+      console.log(`WARNING embeddings skipped (${(err as Error).message.split("\n")[0]}); search uses keywords only. Re-run when online to add them.`);
+    }
   }
   db.checkpoint();
   console.log(`Store: ${out}`);

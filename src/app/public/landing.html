@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DeferGraph traces aircraft dispatch verdicts to the rules and evidence behind them, then simulates repairs and tail swaps in Relate.">
+  <title>DeferGraph · Aircraft dispatch</title>
+  <link rel="icon" href="/defergraph.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/story.css">
+  <link rel="stylesheet" href="/landing.css">
+  <script type="module" src="/landing.js"></script>
+</head>
+<body data-mode="story" class="landing">
+  <a class="landing-skip" href="#main">Skip to content</a>
+  <header class="landing-top">
+    <div class="landing-wrap landing-nav">
+      <a class="landing-brand" href="/" aria-label="DeferGraph home"><img class="brand-mark" src="/defergraph.svg" width="28" height="28" alt="">DeferGraph</a>
+      <nav aria-label="On this page">
+        <a href="#demo">DG101 case</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#relate">Relate &amp; MCP</a>
+        <a href="#judges">For judges</a>
+      </nav>
+      <a class="btn landing-button" href="/app#/flights">Open app <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="landing-stage" aria-labelledby="landing-title">
+      <div class="landing-wrap landing-hero">
+        <div class="landing-intro">
+          <p class="sv-kicker landing-eyebrow"><i aria-hidden="true"></i>Aircraft dispatch · Relate by Neo4j</p>
+          <h1 id="landing-title">Can this <span>flight go?</span></h1>
+          <p>Trace a dispatch verdict to the faults, MMEL rules, and evidence behind it. Rehearse repairs and tail swaps to see how they affect the schedule.</p>
+          <div class="landing-actions">
+            <a class="btn landing-button" href="/app#/flights">Open dispatch board <span aria-hidden="true">→</span></a>
+            <a class="btn secondary landing-button" href="#judges">Judge’s walkthrough</a>
+          </div>
+        </div>
+        <figure class="landing-preview">
+          <div class="landing-aircraft" id="landing-aircraft" data-fill="true"></div>
+          <figcaption class="landing-preview-caption">
+            <span><span class="sv-kicker">DG101 · Boeing 737-800</span><b>San Francisco <i aria-hidden="true">→</i> Honolulu</b></span>
+            <span class="chip nogo"><i aria-hidden="true">✕</i> Can’t go</span>
+            <a class="landing-link" href="/app#/dispatch/DG-B738-01/DG101-20261130/why">See why <span aria-hidden="true">→</span></a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="demo" class="landing-wrap landing-case" aria-labelledby="case-title">
+      <div class="landing-section-copy">
+        <p class="sv-kicker">DG101 recovery scenario</p>
+        <h2 id="case-title">One decision affects seven flights.</h2>
+        <p>A generator fault and an auxiliary power unit (APU) deferral ground the November 30 San Francisco to Honolulu flight. A tail swap clears DG101 and newly blocks four other flights. Repairing the generator, APU, and center-tank fuel pump clears all seven in the simulation.</p>
+        <a class="landing-link" href="/app#/dispatch/DG-B738-01/DG101-20261130/recovery">Compare recovery plans <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="landing-comparison">
+        <table class="tbl" aria-label="Simulated flight outcomes for DG101">
+          <thead><tr><th scope="col">Plan</th><th scope="col">Flights that can go</th></tr></thead>
+          <tbody>
+            <tr><td>Keep the schedule</td><td>4 of 7</td></tr>
+            <tr><td>Swap to B738-03</td><td>3 of 7</td></tr>
+            <tr><td>Fix the generator and APU</td><td>5 of 7</td></tr>
+            <tr class="landing-best"><td>Fix all three faults</td><td><strong>7 of 7</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="judges" class="landing-wrap landing-section landing-judging" aria-labelledby="judges-title">
+      <div class="landing-section-copy">
+        <p class="sv-kicker">Relate by Neo4j Hackathon</p>
+        <h2 id="judges-title">Judge’s walkthrough.</h2>
+        <p>Start with DG101. Compare plans, follow the evidence, and see which flights change verdict. This walkthrough runs without an AI key.</p>
+      </div>
+      <ol class="landing-walkthrough">
+        <li>
+          <h3>Compare the recovery plans</h3>
+          <p>In <strong>Plans</strong>, choose <strong>Get this flight out</strong> for the swap that clears DG101. Then choose <strong>Recover the schedule</strong> to see the repair plan that clears all seven flights.</p>
+          <a class="landing-link" href="/app#/dispatch/DG-B738-01/DG101-20261130/recovery">Open Recovery <span aria-hidden="true">→</span></a>
+        </li>
+        <li>
+          <h3>Follow a fault through the swap</h3>
+          <p>Open <strong>Swap trace</strong>, search <strong>GEN 1 DRIVE</strong>, and open the generator photo. Select DG133 to see its inherited fault and verdict in <strong>Flight outcomes</strong>.</p>
+        </li>
+        <li>
+          <h3>Change a repair and share the result</h3>
+          <p>Under <strong>Try repairs</strong> in <strong>Plans</strong>, uncheck the center-tank fuel pump. <strong>Flight outcomes</strong> shows DG103 and DG106 become blocked. Return to <strong>Plans</strong> to download the edited repair handoff with its verdicts and evidence.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="graph" class="landing-wrap landing-section" aria-labelledby="graph-title">
+      <div class="landing-section-copy">
+        <p class="sv-kicker">Inside the verdict</p>
+        <h2 id="graph-title">See how a fault grounds a flight.</h2>
+        <p>A deferral can affect equipment beyond the part itself. DeferGraph follows those dependencies, checks the minimum equipment list (MEL), and compares the result with what the route requires. This is one of DG101’s blocking paths.</p>
+      </div>
+      <ol class="landing-chain" role="list" aria-label="How the APU deferral blocks DG101">
+        <li><span class="sv-kicker">Deferral · DEF-0001</span><b>APU deferred</b></li>
+        <li><span class="sv-kicker">Dependent system</span><b>APU generator treated as inoperative</b></li>
+        <li><span class="sv-kicker">Rule · MEL 24-02</span><b>Extended-range flying unavailable</b></li>
+        <li><span class="sv-kicker">Route · DG101</span><b>ETOPS beyond 120 minutes required</b></li>
+        <li><span class="sv-kicker">Verdict</span><span class="chip nogo"><i aria-hidden="true">✕</i> Can’t go</span></li>
+      </ol>
+      <a class="landing-link" href="/app#/dispatch/DG-B738-01/DG101-20261130/why">Trace DG101 in the 3D graph <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section id="workflow" class="landing-wrap landing-workflow" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">Explore the dispatch board.</h2>
+      <div class="landing-steps">
+        <article>
+          <h3>Monitor the fleet</h3>
+          <p>Switch to <strong>7-day forecast</strong> and select an aircraft’s day to see its verdict, deferrals due, and affected flights.</p>
+          <a class="landing-link" href="/app#/fleet">Open Fleet <span aria-hidden="true">→</span></a>
+        </article>
+        <article>
+          <h3>Inspect the route</h3>
+          <p>Expand <strong>Route coverage</strong> in Summary for ETOPS requirements and alternates. Open <strong>Airport and aircraft photos</strong> for bundled imagery.</p>
+          <a class="landing-link" href="/app#/dispatch/DG-B738-01/DG101-20261130/summary">Open flight summary <span aria-hidden="true">→</span></a>
+        </article>
+        <article>
+          <h3>Open the rulebook</h3>
+          <p>Find an MMEL rule in Search or open a deferral reference in <strong>Details</strong> to read relief rows, linked rules, procedures, and source pages.</p>
+          <a class="landing-link" href="/app#/dispatch/DG-B738-01/DG101-20261130/details">Open flight details <span aria-hidden="true">→</span></a>
+        </article>
+        <article>
+          <h3>Rehearse a fix</h3>
+          <p>Try a repair, fix or defer a write-up, or check a different tail. Relate rolls back the rehearsal after showing the verdict.</p>
+          <a class="landing-link" href="/app#/dispatch/DG-B738-01/DG101-20261130/rehearse">Open Rehearse <span aria-hidden="true">→</span></a>
+        </article>
+        <article>
+          <h3>Follow fleet decisions</h3>
+          <p>See recent decisions from the board and MCP. Open a flight to view its history and the rules and evidence it cites.</p>
+          <a class="landing-link" href="/app#/decisions">Open Decisions <span aria-hidden="true">→</span></a>
+        </article>
+        <article>
+          <h3>Ask the graph</h3>
+          <p>Ask which plan helps the most flights, or which aircraft are blocked. Suggested questions use the current view and run without an API key.</p>
+          <a class="landing-link" href="/app#/dispatch/DG-B738-01/DG101-20261130/assistant">Open Ask <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section id="relate" class="landing-wrap landing-section landing-relate" aria-labelledby="relate-title">
+      <p class="sv-kicker landing-relate-kicker">Relate by Neo4j</p>
+      <div class="landing-section-copy">
+        <h2 id="relate-title">One graph for the board and its agents.</h2>
+        <p>Aircraft, faults, rules, flight requirements, and evidence live together in Relate, embedded in DeferGraph.</p>
+        <details class="landing-run" id="run-locally" open>
+          <summary>Run from the repository</summary>
+          <p>Start from a fresh checkout for the keyless walkthrough, then open <code>http://localhost:4173</code>.</p>
+          <pre><code>npm ci
+npm run build:graph -- --no-mmel --no-embeddings
+npm run app</code></pre>
+          <p>For the full MMEL and local vector search, run <code>npm run mmel</code> and <code>npm run build:graph</code> before starting the app. You can also use <code>docker compose up</code>.</p>
+          <p>After installing dependencies, <code>npm run judge:check</code> replays DG101 offline from the bundled <code>.rl</code> file and verifies that the original schedule is unchanged.</p>
+          <p>For typed questions, set <code>ANTHROPIC_API_KEY</code> in <code>.env</code> before starting. Ask uses Claude Opus 5.5 with DeferGraph’s MCP tools.</p>
+        </details>
+        <details class="landing-run landing-mcp" id="mcp-setup">
+          <summary>Connect Codex or Claude</summary>
+          <div data-mcp-setup></div>
+        </details>
+      </div>
+      <dl class="landing-specs">
+        <div><dt>Connected evidence</dt><dd>Cypher follows faults through dependent systems, rules, and route requirements. Each verdict can be traced to the records that support it.</dd></div>
+        <div><dt>What-if transactions</dt><dd>Relate stages a repair or tail swap, rechecks the affected flights, and rolls back the change. The same schedule can be used to compare multiple plans.</dd></div>
+        <div><dt>Persistent graph</dt><dd>The directory store keeps decisions between runs, and a read-only follower streams updates to the board. A frozen <code>.rl</code> snapshot lets reviewers inspect the DG101 graph independently.</dd></div>
+        <div><dt>Hybrid search</dt><dd>Relate combines keyword and vector results for write-ups, evidence, and MMEL. With the local embedding model, search <strong>generator running too hot</strong> in Swap trace to find the generator write-up by meaning.</dd></div>
+        <div><dt>MCP tools</dt><dd>The app exposes 17 tools at <code>/mcp</code>. Agents can check a flight, follow a swap’s evidence, or record a cited decision through the same graph. <a class="landing-link" href="#mcp-setup">Open setup <span aria-hidden="true">→</span></a></dd></div>
+        <div><dt>Verification</dt><dd><code>npm run check</code> covers verdicts, rollbacks, search, live updates, and MCP. Graph validation reported zero errors across 8,455 nodes and 21,419 relationships.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="landing-wrap">
+      <span>DeferGraph <small>Research prototype · fictional fleet</small></span>
+      <a class="landing-link" href="/app#/flights">Open dispatch board <span aria-hidden="true">→</span></a>
+    </div>
+  </footer>
+</body>
+</html>

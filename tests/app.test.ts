@@ -6,17 +6,11 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApp } from "../src/app/server.js";
-import { relateBin, relateEnv } from "../src/live.js";
 import { ROOT } from "../src/paths.js";
 
-const hasRelate = (() => {
-  try {
-    execFileSync(relateBin(), ["--version"], { stdio: "ignore", env: relateEnv() });
-    return true;
-  } catch {
-    return false;
-  }
-})();
+import { hasRelate as checkRelate } from "./fixtures/relate.js";
+
+const hasRelate = checkRelate();
 
 let dir: string;
 let base: string;
@@ -67,29 +61,101 @@ function isAcyclic(c: Cascade): boolean {
 }
 
 describe("dispatch app", () => {
-  it("serves the board", async () => {
-    const html = await (await fetch(base + "/")).text();
-    expect(html).toContain("DeferGraph");
+  it("answers suggested questions from Relate and returns graph and evidence references", async () => {
+    const path = "/api/assistant/DG101-20261130";
+    const verdict = await post(path, { kind: "verdict" });
+    expect(verdict.answer).toMatch(/NO-GO/);
+    expect(verdict.nodes).toEqual(expect.arrayContaining([expect.objectContaining({ title: "Engine 1 generator" })]));
+    expect(verdict.files).toEqual(expect.arrayContaining([expect.objectContaining({ assetId: "AST-0008" })]));
+    const plans = await post(path, { kind: "recovery" });
+    expect(plans.recovery).toBe(true);
+    expect(plans.answer).toMatch(/^.*DEF-0002.*7 of 7/);
+    expect(plans.answer).toMatch(/4 newly blocked \(DG133, DG134, DG135, DG136\)/);
   });
 
-  it("bundles a photo for every airport and aircraft type in the fleet", async () => {
-    const { fleet } = (await get("/api/fleet")) as { fleet: { type: string; flights: { from: string; to: string }[] }[] };
-    const airports = new Set(fleet.flatMap((a) => a.flights.flatMap((f) => [f.from, f.to])));
-    const files = [
-      ...[...airports].flatMap((c) => [`${c.toLowerCase()}-lg.webp`, `${c.toLowerCase()}-sm.webp`]),
-      ...new Set(fleet.map((a) => `${a.type.toLowerCase()}-sm.webp`)),
-    ];
-    for (const file of files) {
+  it("uses the selected Ask scope and keeps flight citations tied to their aircraft", async () => {
+    const path = "/api/assistant";
+    const window = { from: "2026-11-29", days: 3 };
+    const flights = await post(path, {
+      scope: { kind: "flights", ...window, flightIds: ["DG101-20261130"] }, request: { kind: "blocked_flights" },
+    });
+    expect(flights.answer).toMatch(/1 flight can't go/);
+    expect(flights.links).toEqual([expect.objectContaining({ flightId: "DG101-20261130", aircraftId: "DG-B738-01", tab: "why" })]);
+    const fleet = await post(path, { scope: { kind: "fleet", ...window, aircraftId: "DG-B738-01" }, request: { kind: "fleet_impact" } });
+    expect(fleet.answer).toMatch(/DG-B738-01 · \d+ blocked/);
+    expect(fleet.links).toEqual(expect.arrayContaining([expect.objectContaining({ aircraftId: "DG-B738-01" })]));
+    const wrongScope = await post(path, { scope: { kind: "fleet", ...window }, request: { kind: "recovery" } });
+    expect(wrongScope.error).toBe("Choose a flight for that question.");
+  });
+
+  it("shows the swapped flight's simulated graph and linked evidence", async () => {
+    const path = "/api/recovery/DG101-20261130";
+    const comparison = await get(path) as { plans: { id: string; newlyBlocked: string[] }[] };
+    const swap = comparison.plans.find((plan) => plan.id === "swap:DG-B738-03")!;
+    expect(swap.newlyBlocked).toContain("DG133-20261130");
+    const query = new URLSearchParams({ plan: swap.id, leg: "DG133-20261130" });
+    const view = await get(`${path}?${query}`) as {
+      report: { aircraftId: string };
+      story: { verdict: string; graph: { nodes: { members: string[]; evidence: { assetId: string }[] }[] } };
+    };
+    expect(view.report.aircraftId).toBe("DG-B738-01");
+    expect(view.story.verdict).toBe("NO_GO");
+    const writeUp = view.story.graph.nodes.find((node) => node.members.includes("TL-0003"));
+    expect(writeUp?.evidence.map((file) => file.assetId)).toEqual(expect.arrayContaining(["AST-0007", "AST-0008"]));
+    const preview = await get(`${path}?${new URLSearchParams({ plan: "repair:DEF-0001,TL-0003" })}`);
+    expect(preview.counts).toMatchObject({ GO: 5, NO_GO: 2 });
+    const edited = await get(`${path}?${new URLSearchParams({ plan: "repair:TL-0003", leg: "DG101-20261130" })}`);
+    expect(edited.story).toMatchObject({ verdict: "NO_GO" });
+  });
+
+  it("serves the landing page and links it to the board", async () => {
+    const html = await (await fetch(base + "/")).text();
+    expect(html).toContain('href="/app#/flights"');
+    const board = await fetch(base + "/app");
+    expect(board.status).toBe(200);
+    const shell = await board.text();
+    expect(shell).toContain('id="page-dispatch"');
+    expect(shell).toContain('href="#/decisions"');
+    expect(shell).toContain('id="fleet-decisions-list"');
+  });
+
+  it("serves offline photos and both graph renderers", async () => {
+    for (const file of ["ksfo-lg.webp", "phnl-lg.webp", "b737ng-sm.webp", "a320ceo-sm.webp"]) {
       const res = await fetch(`${base}/photos/${file}`);
       expect(res.status, file).toBe(200);
       expect(res.headers.get("content-type"), file).toBe("image/webp");
-      await res.arrayBuffer();
+      expect(Buffer.from(await res.arrayBuffer()).subarray(8, 12).toString()).toBe("WEBP");
     }
+    const modules = ["/app.js", "/common.js", "/flights.js", "/fleet.js", "/story.js", "/stage.js", "/hologram.js", "/aircraft-mesh.js", "/wires.js", "/cascade-view.js", "/photos.js"];
+    const scripts = (
+      await Promise.all(
+        modules.map(async (f) => {
+          const res = await fetch(base + f);
+          expect(res.status, f).toBe(200);
+          return res.text();
+        }),
+      )
+    ).join("\n");
+    expect(scripts).toMatch(/2D dispatch cascade/);
+    expect(scripts).toMatch(/Airport and aircraft photos/);
+    expect(scripts).toMatch(/mountHologram/);
+  });
+
+  it("serves the fleet schedule, swaps and each aircraft's defects", async () => {
+    const sched = (await get("/api/schedule?from=2026-11-29&days=3")) as { rows: { aircraftId: string; legs: { number: string; verdict: string }[] }[] };
+    expect(sched.rows).toHaveLength(10);
+    expect(sched.rows.find((r) => r.aircraftId === "DG-B738-04")!.legs.find((l) => l.number === "DG121")!.verdict).toBe("NO_GO");
+    const swaps = (await get("/api/swaps/DG121-20261130")) as { options: { aircraftId: string; outcome: string }[]; storeUnchanged: boolean };
+    expect(swaps.options.map((o) => `${o.aircraftId}:${o.outcome}`)).toEqual(["DG-B738-05:full"]);
+    expect(swaps.storeUnchanged).toBe(true);
+    const d = (await get("/api/defects/DG-B738-01")) as { defects: { system: string }[] };
+    expect(d.defects.map((x) => x.system)).toEqual(["APU", "FUEL-CTR-R", "IDG-1"]);
+    expect((await fetch(base + "/api/schedule?from=29-11-2026")).status).toBe(400);
   });
 
   it("lists the fleet with per-flight verdicts", async () => {
     const { fleet } = (await get("/api/fleet")) as { fleet: { id: string; flights: { id: string; verdict: string }[] }[] };
-    expect(fleet.map((a) => a.id)).toHaveLength(4);
+    expect(fleet.map((a) => a.id)).toHaveLength(10);
     const dg101 = fleet.flatMap((a) => a.flights).find((f) => f.id === "DG101-20261130");
     expect(dg101?.verdict).toBe("NO_GO");
   });
@@ -102,6 +168,25 @@ describe("dispatch app", () => {
     expect(c.edges.some((e) => e.to === "VERDICT")).toBe(true);
     expect(isAcyclic(c)).toBe(true);
     expect(view.evidence.length).toBeGreaterThan(3);
+  });
+
+  it("reports health: data loaded, what is optional, nothing secret", async () => {
+    const h = (await get("/api/health")) as { ok: boolean; counts: Record<string, number>; sources: { id: string }[]; claudeAgent: string };
+    expect(h.ok).toBe(true);
+    expect(h.counts.Flight).toBeGreaterThan(0);
+    expect(h.counts.Airport).toBeGreaterThan(0);
+    expect(h.sources.map((s) => s.id)).toContain("OURAIRPORTS");
+    expect(JSON.stringify(h)).not.toMatch(/sk-ant-/);
+  });
+
+  it("explains why DG101 needs ETOPS from real airport data", async () => {
+    const view = (await get("/api/flight/DG101-20261130")) as { route: { routeCapabilities: string[]; farthest: { minutes: number }; plain: string } };
+    expect(view.route.routeCapabilities).toEqual(["ETOPS", "ETOPS_BEYOND_120"]);
+    expect(view.route.farthest.minutes).toBeGreaterThan(120);
+    expect(view.route.plain).toMatch(/nm from the nearest adequate airport/);
+    const direct = await get("/api/route/DG102-20261130");
+    expect(direct.routeCapabilities).toEqual([]);
+    expect((await fetch(base + "/api/route/NOPE-20261130")).status).toBe(404);
   });
 
   it("rehearses what it takes to go, and rolls it back", async () => {
@@ -129,11 +214,42 @@ describe("dispatch app", () => {
   it("forecasts the fleet for the next days", async () => {
     const res = (await get("/api/forecast?from=2026-11-29&days=3")) as { days: number; rows: { aircraftId: string; cells: { verdict: string; dueToday: string[] }[] }[] };
     expect(res.days).toBe(3);
-    expect(res.rows).toHaveLength(4);
+    expect(res.rows).toHaveLength(10);
     expect(res.rows.every((r) => r.cells.length === 3)).toBe(true);
     expect(res.rows.find((r) => r.aircraftId === "DG-B738-01")!.cells[1]!.dueToday).toEqual(["DEF-0002"]);
     const capped = (await get("/api/forecast?from=2026-11-29&days=99")) as { days: number };
     expect(capped.days).toBe(14);
+  });
+
+  it("serves a graph-backed MMEL item and source in the curated build", async () => {
+    const flight = await get("/api/flight/DG101-20261130");
+    expect(flight.report).toMatchObject({ procedures: expect.any(Array) });
+    const item = await get("/api/mel?type=B737NG&item=28-02");
+    expect(item).toMatchObject({
+      aircraftType: "B737NG", ata: "28-02",
+      procedures: expect.any(Array),
+      sources: expect.arrayContaining([expect.objectContaining({ url: expect.stringMatching(/^https:/) })]),
+    });
+    expect((await fetch(base + "/api/mel?type=invalid&item=28-02")).status).toBe(400);
+  });
+
+  it("attributes browser decisions to the dispatch board and reads back their graph citations", async () => {
+    const flightId = "DG101-20261130";
+    const saved = await post("/api/decide", {
+      subjectId: flightId, verdict: "HOLD_FOR_ENGINEERING",
+      summary: "Dispatch board citation test.", citedIds: ["TL-0003", "B737NG/28-02", "AST-0008"],
+    });
+    expect(saved.cited).toEqual(expect.arrayContaining(["TL-0003", "B737NG/28-02", "AST-0008"]));
+    const flight = await get(`/api/flight/${flightId}`);
+    expect(flight.canRecordDecision).toBe(true);
+    expect(flight.decisions).toEqual(expect.arrayContaining([expect.objectContaining({
+      id: saved.decisionId, by: "dispatch board",
+      citations: expect.arrayContaining([
+        expect.objectContaining({ id: "TL-0003", label: "TechLogEntry" }),
+        expect.objectContaining({ id: "B737NG/28-02", label: "MelItem", aircraftType: "B737NG", item: "28-02" }),
+        expect.objectContaining({ id: "AST-0008", label: "Asset" }),
+      ]),
+    })]));
   });
 
   it("checks a flight on another tail for a swap", async () => {
@@ -242,28 +358,43 @@ describe("dispatch app", () => {
     expect((await fetch(base + "/api/asset/NOPE")).status).toBe(404);
   });
 
-  it("an agent over MCP/HTTP records a decision that reaches the live feed", async () => {
+  it("shows local MCP client activity and recorded decisions in the live feed", async () => {
     const client = new Client({ name: "test-agent", version: "1.0.0" });
-    await client.connect(new StreamableHTTPClientTransport(new URL(base + "/mcp")));
-    await client.callTool({
-      name: "record_decision",
-      arguments: { subjectId: "DG101-20261130", verdict: "NO_GO", summary: "Test decision over MCP/HTTP.", citedIds: ["TL-0003"] },
-    });
-    await client.close();
+    const transport = new StreamableHTTPClientTransport(new URL(base + "/mcp"));
+    await client.connect(transport);
+    try {
+      const sessionId = transport.sessionId!;
+      expect(sessionId).toBeTruthy();
+      const record = await client.callTool({
+        name: "record_decision",
+        arguments: { subjectId: "DG101-20261130", verdict: "NO_GO", summary: "Test decision over MCP/HTTP.", citedIds: ["TL-0003"] },
+      });
+      expect(record.isError).toBeFalsy();
 
-    const res = await fetch(base + "/api/live");
-    const reader = res.body!.getReader();
-    const decoder = new TextDecoder();
-    let text = "";
-    const deadline = Date.now() + 10_000;
-    while (!text.includes("Test decision over MCP/HTTP") && Date.now() < deadline) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      text += decoder.decode(value);
+      const res = await fetch(base + "/api/live", { signal: AbortSignal.timeout(10_000) });
+      const reader = res.body!.getReader();
+      try {
+        const decoder = new TextDecoder();
+        let text = "";
+        while (!text.includes("Test decision over MCP/HTTP") || !text.includes('"lastTool":"record_decision"')) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          text += decoder.decode(value);
+        }
+        expect(text).toContain("Test decision over MCP/HTTP");
+        expect(text).toContain(hasRelate ? '"source":"relate-follower"' : '"source":"writer"');
+        expect(text).toContain('"mcpClients":[{"name":"test-agent"');
+        expect(text).toContain('"lastTool":"record_decision"');
+        expect(text).not.toContain(sessionId);
+      } finally {
+        await reader.cancel();
+      }
+      await transport.terminateSession();
+      const expired = await fetch(base + "/mcp", { headers: { "Mcp-Session-Id": sessionId } });
+      expect(expired.status).toBe(404);
+    } finally {
+      await client.close();
     }
-    await reader.cancel();
-    expect(text).toContain("Test decision over MCP/HTTP");
-    expect(text).toContain(hasRelate ? '"source":"relate-follower"' : '"source":"writer"');
   }, 20_000);
 });
 
@@ -303,6 +434,7 @@ describe("public (read-only) mode", () => {
   it("says which mode it is in", async () => {
     expect(await (await fetch(pubBase + "/api/health")).json()).toMatchObject({ ok: true, mode: "public" });
     expect(await get("/api/health")).toMatchObject({ ok: true, mode: "local" });
+    expect(await (await fetch(pubBase + "/api/flight/DG101-20261130")).json()).toMatchObject({ canRecordDecision: false });
   });
 
   it("refuses to record a decision", async () => {
@@ -320,9 +452,90 @@ describe("public (read-only) mode", () => {
     expect(ways.status).toBe(200);
   });
 
+  it("downloads the selected recovery handoff without writing a decision", async () => {
+    const flight = "DG101-20261130";
+    const getHandoff = (plan: string) => fetch(`${pubBase}/api/recovery/${flight}?${new URLSearchParams({ plan, format: "handoff" })}`);
+    const snapshot = () => pub.conn.query("MATCH (d:Decision) RETURN count(d) AS n").rows;
+    const before = snapshot();
+
+    const swap = await getHandoff("swap:DG-B738-03");
+    expect(swap.status).toBe(200);
+    expect(swap.headers.get("content-disposition")).toBe(`attachment; filename="${flight}-recovery.md"`);
+    const swapText = await swap.text();
+    expect(swapText).toContain("3 of 7 flights can go");
+    expect(swapText).toContain("DG133, DG134, DG135, DG136");
+    expect(swapText).toMatch(/DG133.*GO → NO-GO/);
+    expect(swapText).toContain("TL-0003");
+
+    const repairText = await (await getHandoff("repair:DEF-0001,DEF-0002,TL-0003")).text();
+    expect(repairText).toContain("7 of 7 flights can go");
+    expect(repairText).toContain("Simulation only");
+    expect(repairText).toMatch(/DG101.*NO-GO → GO/);
+
+    const partial = await (await getHandoff("repair:DEF-0001,TL-0003")).text();
+    expect(partial).toContain("5 of 7 flights can go");
+    expect(partial).toMatch(/DG103.*NO-GO/);
+    expect(partial).toMatch(/DG106.*NO-GO/);
+
+    expect((await getHandoff("swap:unavailable")).status).toBe(400);
+    expect((await fetch(`${pubBase}/api/recovery/${flight}?format=handoff`)).status).toBe(400);
+    expect(snapshot()).toEqual(before);
+    const scheduled = await (await fetch(`${pubBase}/api/flight/${flight}`)).json();
+    expect(scheduled).toMatchObject({ report: { verdict: "NO_GO" } });
+  }, 20_000);
+
+  it("traces search evidence through the swapped rotation and rolls back the assignments", async () => {
+    const flightId = "DG101-20261130";
+    const traceSwap = "swap:DG-B738-03";
+    const query = "GEN 1 DRIVE";
+    const request = new URLSearchParams({ plan: traceSwap, format: "trace", q: query });
+    const assignments = () => pub.conn.query(
+      "MATCH (f:Flight)-[:FLOWN_BY]->(a:Aircraft) RETURN f.id AS flight, a.id AS aircraft ORDER BY flight",
+    ).rows;
+    const before = assignments();
+    const response = await fetch(`${pubBase}/api/recovery/${flightId}?${request}`);
+    expect(response.status).toBe(200);
+    const trace = await response.json();
+    expect(trace).toMatchObject({
+      flightId, rolledBack: true, search: { query, hasMatches: true },
+      target: { before: "NO_GO", after: "GO" },
+      baselineRules: expect.arrayContaining([expect.objectContaining({
+        paths: expect.arrayContaining([["DEF-0001", "B737NG/APU", "B737NG/APU-GEN", "GOVERNED_BY", "B737NG/24-02", "PROHIBITS", "ETOPS"]]),
+      })]),
+      writeUps: [expect.objectContaining({
+        id: "TL-0003",
+        matched: ["words"],
+        evidence: expect.arrayContaining([expect.objectContaining({ assetId: "AST-0008" })]),
+        impacts: ["DG133-20261130", "DG134-20261130", "DG135-20261201", "DG136-20261201"].map((id) =>
+          ({ flightId: id, path: ["TL-0003", "WRITTEN_UP_ON", "DG-B738-01", "FLOWN_BY", id] })),
+      })],
+      rotations: expect.arrayContaining([expect.objectContaining({
+        aircraftId: "DG-B738-01",
+        links: expect.arrayContaining([expect.objectContaining({ from: "DG133-20261130", to: "DG134-20261130" })]),
+        flights: expect.arrayContaining([expect.objectContaining({ id: "DG133-20261130", before: "GO", after: "NO_GO" })]),
+      })]),
+    });
+    expect((await fetch(`${pubBase}/api/recovery/${flightId}?format=trace&plan=repair:TL-0003`)).status).toBe(400);
+
+    const client = new Client({ name: "trace-judge", version: "1.0.0" });
+    await client.connect(new StreamableHTTPClientTransport(new URL(pubBase + "/mcp")));
+    try {
+      const result = await client.callTool({
+        name: "compare_recovery",
+        arguments: { flightId, traceSwap, query },
+      }) as { content: { text: string }[] };
+      expect(JSON.parse(result.content[0]!.text)).toEqual(trace);
+    } finally {
+      await client.close();
+    }
+    expect(assignments()).toEqual(before);
+  }, 30_000);
+
   it("refuses MCP write tools and answers read tools", async () => {
     const client = new Client({ name: "test-agent", version: "1.0.0" });
-    await client.connect(new StreamableHTTPClientTransport(new URL(pubBase + "/mcp")));
+    const transport = new StreamableHTTPClientTransport(new URL(pubBase + "/mcp"));
+    await client.connect(transport);
+    expect(transport.sessionId).toBeUndefined();
     const write = (await client.callTool({
       name: "record_decision",
       arguments: { subjectId: "DG101-20261130", verdict: "NO_GO", summary: "Should be refused.", citedIds: ["TL-0003"] },

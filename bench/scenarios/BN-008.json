@@ -1,0 +1,30 @@
+{
+  "id": "BN-008",
+  "typeId": "A320CEO",
+  "title": "APU system deferred on a non-ETOPS leg",
+  "category": "control",
+  "deferrals": [
+    {
+      "melAta": "49-10-01",
+      "unit": "APU"
+    }
+  ],
+  "capabilities": [],
+  "asOf": "2026-11-29",
+  "expected": {
+    "verdict": "GO",
+    "why": "The category C relief cited for this non-ETOPS control permits the APU to be inoperative."
+  },
+  "basis": {
+    "mmel": [
+      {
+        "source": "FAA-MMEL-A320",
+        "ata": "49-10-01",
+        "page": 387
+      }
+    ],
+    "publicCase": null
+  },
+  "author": "Codex (AI-authored source review)",
+  "reviewedBy": null
+}
