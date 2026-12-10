@@ -76,6 +76,7 @@ The schedule introduces another dependency. A tail brings its equipment state an
 | **Home and first-run guide** | Introduces DG101, previews its blocker path, links directly to the recovery workflow, and provides MCP client setup and local activity. | Reads app health and client activity. The preview uses the same flight story and underlying graph as the dispatch board. |
 | **Flights** | Search by flight, airport, or tail. Filter by status, type and day. Sort and page through scheduled flights, then open their checks. | Traverses `Flight → Aircraft → AircraftType` and evaluates required capabilities and the assigned tail's active defects. [Flights UI](src/app/public/flights.js) |
 | **Fleet schedule** | Show flight legs on their aircraft rotations, departure verdicts, write-ups, and upcoming deferral deadlines. | Uses `FLOWN_BY`, `HAS_DEFERRAL`, and `WRITTEN_UP_ON` with date windows and the dispatch engine. [Schedule](src/schedule.ts) |
+| **Fleet rotation board and swap finder** | Open Fleet, select a tail or flight, inspect the marked aircraft, and choose **Find swaps**. Preview a candidate to see the original and proposed rotations together. Open **Technical details** for finding codes and rule paths. | Candidates must share aircraft type and departure airport and satisfy the 45-minute minimum turn. Each candidate exchanges the remaining assignments in a transaction. A full swap clears every moved flight. A partial swap leaves at least one flight blocked or on hold. Clear the preview to see the scheduled assignments. [Board](src/app/public/tailboard.js) · [Eligibility and rollback](src/schedule.ts) |
 | **Fleet forecast** | Inspect seven days from a selectable date. Pick a tail/day cell for the verdict, affected flights, reasons, and repairs due. The API and MCP support up to 14 days. | Evaluates scheduled flights on their own requirements and uses standard aircraft checks on days without flights. [Forecast](src/forecast.ts) |
 | **Dispatch → Summary** | See the verdict, current aircraft and other flights on the tail. Expand **Route coverage** for the farthest diversion point, alternates, and ETOPS requirements. | Compares `ROUTE_REQUIRES` and `PLANS` against `CERTIFIED_FOR` and graph-derived lost capabilities. Follows `DEPARTS`, `ARRIVES`, and `ENROUTE_ALTERNATE` to airport records. |
 | **Dispatch → Why** | Switch between the interactive 3D **Simple** view and the technical 2D **Engineer** cascade. Focus a 2D node to highlight its connected paths, or use the graph-item picker to inspect supporting detail. | Cypher cascade rounds compute affected systems. Both views use graph projections from the same dispatch report. [Story graph](src/app/storygraph.ts) · [2D renderer](src/app/public/cascade-view.js) |
@@ -133,7 +134,15 @@ flowchart LR
 
 The HTTP server and MCP endpoint share one embedded database connection in the running app. The browser displays the server's verdicts and evidence. The optional Claude assistant calls a scoped subset of the same tool implementations. Dispatch, recovery, the benchmark's deterministic methods, and the judge replay work without a model.
 
-The live follower reads committed state from the working directory. If the optional Relate CLI is unavailable, the app reads from its existing connection and still serves the board and MCP. A frozen `.rl` is a portable release artifact. The judge replay stages changes on a temporary copy. Evidence bytes such as images and audio remain in the checkout or the locally generated source directories.
+### Relate store modes
+
+| Mode | Why DeferGraph uses it |
+|---|---|
+| Directory at `build/store` | The board and MCP share a writer. Dispatch decisions survive restarts. The optional CLI follower reads committed changes for the live feed. Without the follower the board reads its existing connection. |
+| Portable `.rl` file | The DG101 release can travel with the repository. Judges can inspect it offline and compare its SHA-256 against the adjacent manifest. The replay runs on a temporary copy and checks the shipped hash again afterward. [Release and manifest](build/releases/) |
+| In memory (`:memory:`) | The deterministic benchmark and engine tests build isolated graphs. Each scenario can stage its own deferrals and roll back. Tests of file persistence, live following, and cloning use temporary disk stores. |
+
+Images, audio and publisher page snapshots are separate files. The graph records the links a judge follows from a verdict to those artifacts.
 
 ### Tech stack
 
@@ -154,7 +163,6 @@ Versions used by a fresh install are locked in [package-lock.json](package-lock.
 | Decision | Why it matters |
 |---|---|
 | **A deterministic engine owns the verdict.** | A rule check can be rerun from the same inputs. The browser and agents present that result and its citations. The model helps ask and explain questions. |
-| **Use separate designs for three store lifecycles.** | `build/store` preserves decisions and supports live follow. The `.rl` bundle is portable and hashable for judges. Tests and benchmark cases use `:memory:` for isolated runs. |
 | **Simulate in the real graph transaction.** | A rehearsal changes the same relationships the engine reads, so adjacent flights and provenance use the simulated state. Rollback restores the baseline even when a check fails. |
 | **Compare the same window across plans.** | A target-only GO can hide new blockers elsewhere. Recovery uses the baseline aircraft's future legs and the eligible replacement rotations in scope for a comparable before and after. |
 | **Keep derived links traceable.** | A match retains its source phrase and confidence. High-confidence applicable links can enforce consequences. A plausible low-confidence match becomes a `HOLD` if its relevant condition cannot be confirmed. |
@@ -546,7 +554,7 @@ Use the live query endpoint on your local machine. The release command uses `rel
 | `npm run live:check` | Receipt and timing of a new committed decision through the native Relate read-only follower. Requires the Relate CLI. |
 | `npm run timing` and `npm run verify` | Generate environment-specific timing and verification reports. Run from the repository root. |
 
-The local verification passed **175 tests** across the full suite and the separate run of five live-follower and clone tests with the native Relate CLI available. The CI definition covers platform test jobs and a Linux container smoke test. See [CI](.github/workflows/ci.yml), [test suites](tests/), [timing report](docs/timing.md), and [verification report](docs/verify.md) for the checks and their recorded environments.
+On December 10, 2026, `npm run check` passed **176 tests across 17 files** on Windows with the Relate CLI available. Type checking passed and the full-data graph validator reported zero errors. The CI definition also includes platform jobs and a Linux container smoke test. [CI](.github/workflows/ci.yml) · [Test suites](tests/) · [Timing report](docs/timing.md) · [Earlier verification report](docs/verify.md)
 
 | Symptom | Check |
 |---|---|
@@ -587,6 +595,11 @@ The local verification passed **175 tests** across the full suite and the separa
 
 Project code is MIT licensed. The bundled evidence is synthetic and generated by this project. The MMEL PDFs and page renderings are obtained or built locally from the publisher sources. OurAirports data is public domain, with the upstream commit and checksums recorded in the snapshot. Use cases and benchmark outcomes apply to the modeled demo aircraft and conditions.
 
-Codex assisted with code, replay verification, benchmark case authoring and demo recording. Optional free-form features use Anthropic Claude Opus 5.5. Local semantic search uses an embedding model through Hugging Face Transformers. The deterministic verdict, replay and keyless judge walkthrough use the embedded graph independently of Claude.
+| Tool | Contribution |
+|---|---|
+| OpenAI Codex | Assisted with implementation, tests, README and walkthrough text, replay verification, and demo recording. Codex authored the 12 synthetic DispatchBench answer keys from the cited draft manual pages. Independent human review of those keys is pending. [Benchmark method](bench/README.md) |
+| Anthropic Claude Opus 5.5 | Optional free-form assistant and CLI agent. The app supplies graph tools and requires a successful tool call for a free-form answer. The optional LLM benchmark compares Claude with and without graph tools. The published pilot compares two deterministic methods. [Agents and MCP](#agents-and-mcp) |
+| Hugging Face Transformers and MiniLM | Compute local text embeddings for semantic retrieval. Dispatch verdicts come from graph rules. [Embedding code](src/embeddings.ts) |
+| Windows System.Speech | Voices the fictional crew and maintenance recordings from scripted text. The media generator draws synthetic images and video frames with Canvas and encodes the video with ffmpeg. [Media generator](tools/make-assets.ts) |
 
 [MIT license](LICENSE) · [Data provenance](#source-data-and-coverage) · [Benchmark scope](#benchmark-and-evidence)
