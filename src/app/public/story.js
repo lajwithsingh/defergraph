@@ -3,7 +3,6 @@
 // Why and Rehearse can preview repairs using the rolled-back dispatch simulation.
 import { mountHologram } from "/hologram.js";
 import { drawCascade } from "/cascade-view.js";
-import { CITY, PLANE, photoPage, photoUrl } from "/photos.js";
 import { mountStage } from "/stage.js";
 import { mountRecovery } from "/recovery.js";
 import { layoutWhyLanes, mountWhyGraph, whyCamera, whyGraphHtml, whyZoomHtml } from "/why-graph.js";
@@ -43,19 +42,6 @@ function airHtml(view) {
         <div class="sv-holo-cap"><span><b>${esc(view.report.model)}</b> ${esc(view.report.aircraftId)}</span>
           <ul class="sv-holo-list" id="sv-holo-list"><li class="sv-muted">Checking what is broken…</li></ul></div>
       </div>`;
-}
-
-function flightPhotos(view) {
-  const airports = [...new Set([view.flight.from, view.flight.to])];
-  const images = airports.map((airport) => ({ photo: CITY[airport], label: airport, size: "lg" }));
-  images.push({ photo: PLANE[view.report.typeId], label: view.report.model, size: "sm" });
-  const available = images.filter(({ photo }) => photo);
-  if (!available.length) return "";
-  return `<details class="sv-words flight-photos"><summary>Airport and aircraft photos</summary>
-    <div class="flight-photo-grid">${available.map(({ photo, label, size }) => `<figure>
-      <img src="${photoUrl(photo, size)}" alt="${esc(photo.alt)}" loading="lazy" decoding="async">
-      <figcaption><b>${esc(label)}</b><a href="${esc(photoPage(photo))}" target="_blank" rel="noopener">Photo credit</a></figcaption>
-    </figure>`).join("")}</div></details>`;
 }
 
 /** The list under the aircraft viewer: the same marks, in words. */
@@ -293,7 +279,7 @@ export function renderStory(root, view, ui, opts = {}) {
   root.innerHTML = `
     <section class="sv-tabbed">
       ${tabsHtml({ evidence: new Set(graph.nodes.flatMap((n) => n.evidence.map((e) => e.assetId))).size, decisions: (view.decisions ?? []).length })}
-      ${pane("summary", `<div class="sv-hero">${tripHtml(view, f)}${verdictPanel(story)}${airHtml(view)}</div>${flightPhotos(view)}`)}
+      ${pane("summary", `<div class="sv-hero">${tripHtml(view, f)}${verdictPanel(story)}${airHtml(view)}</div>`)}
       ${pane("why", "")}
       ${pane("evidence", evidenceHtml(graph))}
       ${pane("decisions", `<div class="sv-declist">${decisionsHtml(view.decisions ?? [], graph)}</div><div id="sv-decide-body"></div>`)}

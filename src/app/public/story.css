@@ -462,12 +462,7 @@ body[data-mode="story"] .toast small { color: #8b8f93; }
 .sv-tabs button[aria-selected="true"] em { border-color: var(--line-2); }
 .sv-pane.pane-summary { padding: 0; }
 .pane-summary .sv-hero { margin: 0; border-radius: inherit; }
-.flight-photos { padding: 12px 20px; border-top: 1px solid var(--line); }
-.flight-photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; margin-top: 12px; }
-.flight-photo-grid figure { margin: 0; min-width: 0; }
-.flight-photo-grid img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; background: var(--panel-2); }
-.flight-photo-grid figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; margin-top: 5px; color: var(--muted); font-size: 12px; }
-.flight-photo-grid figcaption a, .fleet-decisions a { color: var(--text); text-underline-offset: 3px; }
+.fleet-decisions a { color: var(--text); text-underline-offset: 3px; }
 .engineer-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
 .engineer-scroll .chain { display: block; max-width: none; }
 .engineer-scroll .cnode:focus-visible rect { stroke: var(--text); stroke-width: 2; }

@@ -119,14 +119,8 @@ describe("dispatch app", () => {
     expect(shell).toContain('id="fleet-decisions-list"');
   });
 
-  it("serves offline photos and both graph renderers", async () => {
-    for (const file of ["ksfo-lg.webp", "phnl-lg.webp", "b737ng-sm.webp", "a320ceo-sm.webp"]) {
-      const res = await fetch(`${base}/photos/${file}`);
-      expect(res.status, file).toBe(200);
-      expect(res.headers.get("content-type"), file).toBe("image/webp");
-      expect(Buffer.from(await res.arrayBuffer()).subarray(8, 12).toString()).toBe("WEBP");
-    }
-    const modules = ["/app.js", "/common.js", "/flights.js", "/fleet.js", "/story.js", "/stage.js", "/hologram.js", "/aircraft-mesh.js", "/wires.js", "/cascade-view.js", "/photos.js"];
+  it("serves the dispatch board modules and both graph renderers", async () => {
+    const modules = ["/app.js", "/common.js", "/flights.js", "/fleet.js", "/story.js", "/stage.js", "/hologram.js", "/aircraft-mesh.js", "/wires.js", "/cascade-view.js"];
     const scripts = (
       await Promise.all(
         modules.map(async (f) => {
@@ -137,7 +131,6 @@ describe("dispatch app", () => {
       )
     ).join("\n");
     expect(scripts).toMatch(/2D dispatch cascade/);
-    expect(scripts).toMatch(/Airport and aircraft photos/);
     expect(scripts).toMatch(/mountHologram/);
   });
 
