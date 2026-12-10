@@ -1,8 +1,14 @@
 # Keep the build context small and never send secrets or local state to the daemon.
 .git
 node_modules
-build/store
-build/releases
+build/*
+!build/models/
+!build/embeddings-cache.bin
+handoff/
+.claude/
+DESIGN.md
+IMPLEMENTATION.md
+docs/plan.md
 *.log
 .env
 .env.*
