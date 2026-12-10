@@ -9,6 +9,8 @@ handoff/
 DESIGN.md
 IMPLEMENTATION.md
 docs/plan.md
+docs/video-script.md
+docs/devpost.md
 *.log
 .env
 .env.*
