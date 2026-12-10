@@ -17,7 +17,7 @@ npm ci
 npm run judge:check
 ```
 
-One clean Windows run with Node.js 24 took **68 seconds** from `npm ci` through the passing replay, including dependency downloads. After installation, the replay works offline with the shipped [DG101 graph](build/releases/DG101-20261130.rl) and its [SHA-256 manifest](build/releases/DG101-20261130.rl.json). The native Relate CLI, Docker, the embedding model, and API credentials are optional for this path.
+On December 10, a fresh local clone on Windows with Node.js 24 and an available npm cache took **30.8 seconds** from `npm ci` through the passing replay. After installation, the replay works offline with the shipped DG101 graph. The native Relate CLI, Docker, the embedding model, and API credentials are optional for this path. [Measured run](docs/judge-verification.md) · [DG101 graph](build/releases/DG101-20261130.rl) · [SHA-256 manifest](build/releases/DG101-20261130.rl.json)
 
 DG101 is a simulated Boeing 737NG flight from San Francisco to Honolulu. The board clock is **November 29, 2026**, and the flight is scheduled for November 30. The seven flights below form the comparison window for the affected rotations.
 
