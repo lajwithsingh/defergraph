@@ -35,7 +35,7 @@
         <div class="landing-intro">
           <p class="sv-kicker landing-eyebrow"><i aria-hidden="true"></i>Aircraft dispatch · Relate by Neo4j</p>
           <h1 id="landing-title">Can this <span>flight go?</span></h1>
-          <p>Trace a dispatch verdict to the faults, MMEL rules, and evidence behind it. Rehearse repairs and tail swaps to see how they affect the schedule.</p>
+          <p>For dispatchers and maintenance controllers. Trace a simulated flight verdict to the faults and rules behind it. Try a repair or swap aircraft to see which other flights can go.</p>
           <div class="landing-actions">
             <a class="btn landing-button" href="/app#/flights">Open dispatch board <span aria-hidden="true">→</span></a>
             <a class="btn secondary landing-button" href="#judges">Judge’s walkthrough</a>
@@ -77,6 +77,13 @@
         <p class="sv-kicker">Relate by Neo4j Hackathon</p>
         <h2 id="judges-title">Judge’s walkthrough.</h2>
         <p>Start with DG101. Compare plans, follow the evidence, and see which flights change verdict. This walkthrough runs without an AI key.</p>
+        <details class="landing-run" id="benchmark" open>
+          <summary>DispatchBench results · 12 simulated cases</summary>
+          <p>The graph matched all 12 expected verdicts. Checking each defect separately matched 8 of 12 and cleared four flights the answer key marked NO-GO.</p>
+          <p>The cases use fictional flights and cite draft FAA Master Minimum Equipment Lists (MMELs). The answer keys were AI-authored. Independent human review is pending. The repository includes each case and both sets of answers in <code>bench/</code>.</p>
+        </details>
+        <p>Try the Airbus A320 case next. Repairing DG402’s autopilot clears all 12 flights in the simulation. After a tail swap, six of the 12 can go.</p>
+        <a class="landing-link" href="/app#/dispatch/DG-A320-02/DG402-20261129/recovery">Compare DG402’s recovery plans <span aria-hidden="true">→</span></a>
       </div>
       <ol class="landing-walkthrough">
         <li>
@@ -108,7 +115,8 @@
         <li><span class="sv-kicker">Route · DG101</span><b>ETOPS beyond 120 minutes required</b></li>
         <li><span class="sv-kicker">Verdict</span><span class="chip nogo"><i aria-hidden="true">✕</i> Can’t go</span></li>
       </ol>
-      <a class="landing-link" href="/app#/dispatch/DG-B738-01/DG101-20261130/why">Trace DG101 in the 3D graph <span aria-hidden="true">→</span></a>
+      <p>In <strong>Why</strong>, switch between the 3D <strong>Simple</strong> view and the 2D <strong>Engineer</strong> view to follow the same dependencies.</p>
+      <a class="landing-link" href="/app#/dispatch/DG-B738-01/DG101-20261130/why">Trace DG101’s blocking paths <span aria-hidden="true">→</span></a>
     </section>
 
     <section id="workflow" class="landing-wrap landing-workflow" aria-labelledby="workflow-title">
@@ -154,13 +162,13 @@
         <p>Aircraft, faults, rules, flight requirements, and evidence live together in Relate, embedded in DeferGraph.</p>
         <details class="landing-run" id="run-locally" open>
           <summary>Run from the repository</summary>
-          <p>Start from a fresh checkout for the keyless walkthrough, then open <code>http://localhost:4173</code>.</p>
+          <p>From a fresh checkout, use Node.js 22 or 24 to run the keyless walkthrough, then open <code>http://localhost:4173</code>.</p>
           <pre><code>npm ci
 npm run build:graph -- --no-mmel --no-embeddings
 npm run app</code></pre>
           <p>For the full MMEL and local vector search, run <code>npm run mmel</code> and <code>npm run build:graph</code> before starting the app. You can also use <code>docker compose up</code>.</p>
           <p>After installing dependencies, <code>npm run judge:check</code> replays DG101 offline from the bundled <code>.rl</code> file and verifies that the original schedule is unchanged.</p>
-          <p>For typed questions, set <code>ANTHROPIC_API_KEY</code> in <code>.env</code> before starting. Ask uses Claude Opus 5.5 with DeferGraph’s MCP tools.</p>
+          <p>For typed questions in local mode, set <code>ANTHROPIC_API_KEY</code> in the shell that starts the app, or in <code>.env</code> for Docker Compose. Ask uses Claude Opus 5.5 with DeferGraph’s MCP tools.</p>
         </details>
         <details class="landing-run landing-mcp" id="mcp-setup">
           <summary>Connect Codex or Claude</summary>
@@ -170,7 +178,7 @@ npm run app</code></pre>
       <dl class="landing-specs">
         <div><dt>Connected evidence</dt><dd>Cypher follows faults through dependent systems, rules, and route requirements. Each verdict can be traced to the records that support it.</dd></div>
         <div><dt>What-if transactions</dt><dd>Relate stages a repair or tail swap, rechecks the affected flights, and rolls back the change. The same schedule can be used to compare multiple plans.</dd></div>
-        <div><dt>Persistent graph</dt><dd>The directory store keeps decisions between runs, and a read-only follower streams updates to the board. A frozen <code>.rl</code> snapshot lets reviewers inspect the DG101 graph independently.</dd></div>
+        <div><dt>Persistent graph</dt><dd>The directory store keeps decisions between runs. The board reads updates through a live read-only follower when the Relate CLI is available. A frozen <code>.rl</code> snapshot lets reviewers inspect the DG101 graph independently.</dd></div>
         <div><dt>Hybrid search</dt><dd>Relate combines keyword and vector results for write-ups, evidence, and MMEL. With the local embedding model, search <strong>generator running too hot</strong> in Swap trace to find the generator write-up by meaning.</dd></div>
         <div><dt>MCP tools</dt><dd>The app exposes 17 tools at <code>/mcp</code>. Agents can check a flight, follow a swap’s evidence, or record a cited decision through the same graph. <a class="landing-link" href="#mcp-setup">Open setup <span aria-hidden="true">→</span></a></dd></div>
         <div><dt>Verification</dt><dd><code>npm run check</code> covers verdicts, rollbacks, search, live updates, and MCP. Graph validation reported zero errors across 8,455 nodes and 21,419 relationships.</dd></div>
