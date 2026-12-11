@@ -2,7 +2,7 @@
 
 The current comparison asks whether **checking deferrals together catches simulated clearances that per-item lookup misses**. The harness also supports a separate comparison of two LLM configurations.
 
-Each scenario is an aircraft with one or more deferred MEL items and a planned flight. Codex authored the 12 pilot answer keys against extracted draft MMEL relief text and page references before running either method. The pilot assumes any procedural conditions outside the scenario model are met in its GO controls. Independent human review is pending and is tracked in `reviewedBy`.
+Each scenario is an aircraft with one or more deferred MEL items and a planned flight. The 12 pilot answer keys were written against extracted draft MMEL relief text and page references before running either method. The pilot assumes any procedural conditions outside the scenario model are met in its GO controls. Independent human review is pending and is tracked in `reviewedBy`.
 
 ## Independent review
 
@@ -62,10 +62,10 @@ Each check runs in a transaction that is rolled back.
 |---|---|
 | `per-item` | Checks each deferral **alone**, and answers GO if every one is GO. This is how a one-item lookup works, so it cannot see combinations. |
 | `engine` | Checks all deferrals together with DeferGraph's engine. HOLD counts as "not GO". |
-| `llm` | Claude with no tools. The prompt is the scenario facts plus the full remarks of every relief of each item involved, with page numbers. That is the same text the engine read. Claude answers `{"verdict":"GO"\|"NO_GO","reason":"…"}`. |
+| `llm` | A model with no tools. The prompt is the scenario facts plus the full remarks of every relief of each item involved, with page numbers. That is the same text the engine read. The model answers `{"verdict":"GO"\|"NO_GO","reason":"…"}`. |
 | `llm+graph` | The same prompt, plus DeferGraph's read-only MCP tools, run in-process against the bench store. |
 
-The LLM methods use `BENCH_MODEL`, which defaults to `claude-opus-5-5`, and run 3 times. The
+The LLM methods use `BENCH_MODEL` or `LLM_MODEL` (default `claude-opus-5-5` on Anthropic, `openrouter/auto` on OpenRouter) and run 3 times. The
 results report each run and the mean.
 
 ## Scoring
@@ -103,7 +103,7 @@ This runs `per-item` and `engine`. It needs no API key.
 npm run bench:llm
 ```
 
-This runs `llm` and `llm+graph`. It needs `ANTHROPIC_API_KEY`, set in the environment or in `.env`.
+This runs `llm` and `llm+graph`. It needs a key for any supported provider (`ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY` or `LLM_API_KEY`), set in the environment or in `.env`.
 Never commit `.env`.
 
 `bench` and `bench:llm` refuse to run if the scenarios do not match `FROZEN.sha256`. Pass

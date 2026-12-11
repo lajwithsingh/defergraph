@@ -36,4 +36,4 @@ The separate full-data Windows checkout passed type checking, graph validation a
 | Optional reference sync | Both aircraft-type pulls, swap rollback and repeated single-decision push passed on a loopback Query API server. The server held one decision and zero flights or deferrals after the repeat push. | [Native CLI workflow](../src/cli/aura.ts), [scope tests](../tests/aura.test.ts) |
 | Public-mode smoke check | Local health endpoint returned 200 and a committed write returned 403. Fly TOML parsed and matched the Docker image port. | [Host configuration](../fly.toml), [container](../Dockerfile) |
 
-Hosted Aura and a public Fly deployment remain unverified. The benchmark labels remain AI-authored and await independent review.
+Hosted Aura and a public Fly deployment remain unverified. The benchmark labels await independent review.

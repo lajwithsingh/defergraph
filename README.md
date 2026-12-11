@@ -151,7 +151,7 @@ Images, audio and publisher page snapshots are separate files. The graph records
 | Database | Relate by Neo4j `1.4.0` via `@relate/relate`, with Cypher 25, schema constraints, indexes, explicit transactions, and the corresponding Relate CLI for `clone` and live follow |
 | Backend | Node.js HTTP, TypeScript, `tsx`, Zod input and dataset schemas, JSON endpoints, streaming assets, and server-sent events |
 | Frontend | HTML, CSS, and native JavaScript modules. The diagrams use Canvas, project-local aircraft meshes, server-projected graph data, and keyboard-accessible controls. [UI source](src/app/public/) |
-| Agents | Model Context Protocol SDK with Streamable HTTP and stdio. Optional Anthropic SDK and Claude Opus 5.5 for the typed assistant and CLI agent |
+| Agents | Model Context Protocol SDK with Streamable HTTP and stdio. Optional model provider (Anthropic, OpenRouter, OpenAI or any OpenAI-compatible endpoint) for the typed assistant and CLI agent |
 | Retrieval | Relate full-text and cosine vector indexes. Hugging Face Transformers runs `Xenova/all-MiniLM-L6-v2` locally with 384-dimensional, mean-pooled normalized embeddings. [Embedding implementation](src/embeddings.ts) |
 | Data and media | PDF.js for positioned text extraction and page rendering. Canvas, pdf-lib, docx, Windows text-to-speech, and ffmpeg for generating the synthetic media and documents |
 | Verification and packaging | Vitest, TypeScript type checking, GitHub Actions across Linux, macOS and Windows, Docker Compose with a Node 22 Debian Trixie image, and a checksum-verified `.rl` release |
@@ -314,12 +314,12 @@ The handoff models an exchange between dispatch and maintenance control in an ex
 | Mode | Endpoint or entrypoint | Credentials and behavior |
 |---|---|---|
 | **Keyless in-app suggestions** | **Ask DeferGraph** in the dispatch board | Graph-backed verdict, recovery, blocked-flight, and fleet-impact answers. Uses the current app scope and works in the public demo. |
-| **Free-form in-app assistant** | **Ask DeferGraph** with `ANTHROPIC_API_KEY` in the local server environment | Uses `claude-opus-5-5` from the local app. Flight scope binds the selected ID. Flights and Fleet use the board window and applicable filters. Tools are read-only and scoped. The server requires a successful tool call from that turn before returning the answer. It prevents parallel tool use and caps tool rounds. |
+| **Free-form in-app assistant** | **Ask DeferGraph** with a model key (`ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY` or `LLM_API_KEY`) in the local server environment | Uses the configured provider and model from the local app. Flight scope binds the selected ID. Flights and Fleet use the board window and applicable filters. Tools are read-only and scoped. The server requires a successful tool call from that turn before returning the answer. It prevents parallel tool use and caps tool rounds. |
 | **External MCP client** | `http://localhost:4173/mcp` (**Streamable HTTP**) | DeferGraph needs no MCP API key for local use. The client uses its own model or signed-in account. The app owns the graph connection and records local client activity. In public mode the MCP transport is stateless and committed write tools are refused. |
 | **Stdio bridge** | `node bin/defergraph-mcp.mjs` or `npm run mcp` | Uses the same 17 tools. On first call it forwards to the app if available. Otherwise it opens the configured store locally. The launcher works outside the repository cwd when invoked by absolute path. |
-| **CLI agent** | `npm run agent` | DeferGraph starts a stdio MCP client and uses Anthropic Claude Opus 5.5 with adaptive thinking and high effort. Can pass images from `open_asset`. It supports an interactive prompt, a one-shot request and offline playback of stored JSONL transcripts. |
+| **CLI agent** | `npm run agent` | DeferGraph starts a stdio MCP client and uses the configured provider (default model Claude Opus 5.5 on Anthropic, `openrouter/auto` on OpenRouter), with extended reasoning where supported. Can pass images from `open_asset`. It supports an interactive prompt, a one-shot request and offline playback of stored JSONL transcripts. |
 
-The typed assistant and CLI agent send conversation and selected tool results to Anthropic through the configured account. Setting an API key is an opt-in for these modes. The CLI uses the full MCP tool set and saves transcripts in `build/agent-transcripts/`. Both the CLI and external MCP clients can record a decision when asked and connected to a local writable app or store.
+The typed assistant and CLI agent send conversation and selected tool results to the configured provider. Setting a key is an opt-in for these modes. Set `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, or `LLM_API_KEY` with `LLM_BASE_URL` and `LLM_MODEL` for any OpenAI-compatible server; see [`.env.example`](.env.example). The CLI uses the full MCP tool set and saves transcripts in `build/agent-transcripts/`. Both the CLI and external MCP clients can record a decision when asked and connected to a local writable app or store.
 
 [Tool definitions](src/agent/tools.ts) · [Scoped assistant](src/agent/dispatch.ts) · [CLI agent and transcripts](src/agent/run.ts) · [Agent system prompt](src/agent/prompt.ts)
 
@@ -386,7 +386,7 @@ Inputs below are the common arguments. The `tools/list` response provides the ex
 
 Use graph IDs from the tool output. Explain a `HOLD` as a condition to verify. Identify simulated and scheduled outcomes in the answer. Call `record_decision` only when asked to create a record, and check its `notFound` list for unresolved citations.
 
-To try DeferGraph's own CLI agent, set `ANTHROPIC_API_KEY` in the shell first. The replay command reads an existing transcript without credentials.
+To try DeferGraph's own CLI agent, set a model key (for example `OPENROUTER_API_KEY`) in the shell or `.env` first. The replay command reads an existing transcript without credentials.
 
 ```sh
 npm run agent -- --today 2026-11-29 "Why is DG101-20261130 blocked, and which repair plan helps the most flights?"
@@ -396,7 +396,7 @@ npm run agent -- --replay build/agent-transcripts/YOUR_FILE.jsonl
 
 ## Benchmark and evidence
 
-**Current evidence.** The deterministic pilot contains 12 frozen simulations, six per aircraft type. The answer keys were authored with AI assistance from the cited draft MMEL pages before the comparison. Scenario facts and schedules are synthetic. The GO controls assume any procedural conditions outside the model are satisfied.
+**Current evidence.** The deterministic pilot contains 12 frozen simulations, six per aircraft type. The answer keys were written from the cited draft MMEL pages before the comparison (see [tool disclosure](#license-scope-and-ai-disclosure)). Scenario facts and schedules are synthetic. The GO controls assume any procedural conditions outside the model are satisfied.
 
 | Method on the frozen pilot | Cases | GO on a NO-GO key | NO-GO or HOLD on a GO key | Errors | Correct |
 |---|---:|---:|---:|---:|---:|
@@ -405,19 +405,28 @@ npm run agent -- --replay build/agent-transcripts/YOUR_FILE.jsonl
 
 Per-item lookup checks each deferral in isolation and returns GO only if each check returns GO. The engine evaluates the combined state. The pilot covers four combination cases, two capability cases, two expiry cases, and four GO controls. It counts a HOLD as a non-clearance. Its results measure behavior against these fixed scenario keys.
 
+**Model comparison (optional, one model).** On 11 December 2026 the same 12 scenarios were run through `anthropic/claude-sonnet-4.5` via OpenRouter, three runs each (36 answers per row). The model was given the scenario facts and the full MMEL remarks, with and without DeferGraph's read-only graph tools.
+
+| Method | Runs | GO on a NO-GO key | NO-GO on a GO key | Correct |
+|---|---:|---:|---:|---:|
+| Model, no tools | 3 | 4 of 36 | 3 of 36 | 29/36 (80.6%) |
+| Model + graph tools | 3 | 0 of 36 | 0 of 36 | 36/36 (100%) |
+
+Read this with care. It is one model, three runs and 12 scenarios whose keys are not yet independently reviewed. The tool-assisted rows were produced after a first run exposed a gap: `rehearse_changes` could not take a deferral's discovery date, so the model could not test the two expiry cases. The tool and the harness prompt were fixed and the benchmark was rerun. The scenarios and keys were not changed. The model without tools was inconsistent: it cleared both expiry cases in two of three runs and always returned NO-GO on control BN-007, which asks it to judge modification-dependent relief. Per run it used about 17k input tokens and 61 s without tools, and about 154k tokens and 101 s with them. [Per-run answers](bench/results/llm-graph-20261211.json) · [Without tools](bench/results/llm-20261211.json)
+
 **Source audit.** `npm run bench:citations` checks the scenario freeze and publisher PDF hashes, re-extracts both documents in a temporary directory, and verifies the item/page references. A passing run verified **14 citations across 12 cases**. Citation verification establishes where the rules came from. Independent review of the interpretations and expected verdicts is pending.
 
 [Scenarios](bench/scenarios/) · [Freeze hash](bench/FROZEN.sha256) · [Per-case results](bench/results/) · [Results table](bench/RESULTS.md) · [Evaluation design](bench/README.md) · [Citation audit](tools/check-bench-citations.ts)
 
 ### Real incident reports
 
-We reviewed 33 NASA ASRS reports about combined deferrals or operating restrictions, froze 21 reporter-attributed outcomes and logged 12 exclusions. Only three cases could be replayed with the modeled inputs. Both the graph engine and per-item lookup flagged one and missed two. Both caught a bleed-valve icing restriction and missed a conditional pack/bleed conflict and an antiskid CAT III restriction. Eighteen cases needed equipment, operator procedures or flight conditions outside the model. These AI-encoded voluntary reports have no independent adjudication or GO controls. Reproduce with `npm run bench:asrs` after fetching the MMELs. [Selection, exclusions and result table](bench/holdout-asrs/README.md) · [Frozen inputs](bench/holdout-asrs/cases.json) · [Case results](bench/holdout-asrs/results.json)
+We reviewed 33 NASA ASRS reports about combined deferrals or operating restrictions, froze 21 reporter-attributed outcomes and logged 12 exclusions. Only three cases could be replayed with the modeled inputs. Both the graph engine and per-item lookup flagged one and missed two. Both caught a bleed-valve icing restriction and missed a conditional pack/bleed conflict and an antiskid CAT III restriction. Eighteen cases needed equipment, operator procedures or flight conditions outside the model. These voluntary reports have no independent adjudication or GO controls. Reproduce with `npm run bench:asrs` after fetching the MMELs. [Selection, exclusions and result table](bench/holdout-asrs/README.md) · [Frozen inputs](bench/holdout-asrs/cases.json) · [Case results](bench/holdout-asrs/results.json)
 
 ### MMEL equipment-link evaluation
 
-Codex labelled 100 sampled mentions using the pinned draft manuals with the linker's predictions hidden. Eleven mentions lacked a single verifiable target. The frozen test split contains 48 mentions, of which 42 had scorable labels. On these, 21 of 30 proposed links matched the exact labelled ATA item (**70.0% precision**). The linker found 21 of 38 labelled equipment targets (**55.3% recall**). Among its 19 high-confidence links, 14 were correct (**73.7% precision**). The six unresolved test mentions are excluded from all three denominators.
+100 sampled mentions were labelled using the pinned draft manuals with the linker's predictions hidden. Eleven mentions lacked a single verifiable target. The frozen test split contains 48 mentions, of which 42 had scorable labels. On these, 21 of 30 proposed links matched the exact labelled ATA item (**70.0% precision**). The linker found 21 of 38 labelled equipment targets (**55.3% recall**). Among its 19 high-confidence links, 14 were correct (**73.7% precision**). The six unresolved test mentions are excluded from all three denominators.
 
-These are **AI-labelled** results on a stratified sample of extracted mentions. They measure target selection after extraction. Parent and child item numbers count as distinct targets. Independent human review is pending. Reproduce with the full MMEL extracts and `npm run eval:links -- --split test --no-write`. [Labels and method](data/gold/README.md) · [Freeze](data/gold/FROZEN.sha256) · [Evaluator](tools/eval-links.ts)
+These are **source-page-labelled** results on a stratified sample of extracted mentions. They measure target selection after extraction. Parent and child item numbers count as distinct targets. Independent human review is pending. Reproduce with the full MMEL extracts and `npm run eval:links -- --split test --no-write`. [Labels and method](data/gold/README.md) · [Freeze](data/gold/FROZEN.sha256) · [Evaluator](tools/eval-links.ts)
 
 ### Inspect the pilot evidence
 
@@ -431,7 +440,7 @@ npm run bench:citations
 npm run bench
 ```
 
-`npm run bench` writes fresh deterministic JSON runs and a results table under `bench/`. An optional `npm run bench:llm` compares the same scenario and source remarks with and without read-only graph tools. It requires an Anthropic key and defaults to three runs per configuration. It is separate from the deterministic pilot shown here.
+`npm run bench` writes fresh deterministic JSON runs and a results table under `bench/`. An optional `npm run bench:llm` compares the same scenario and source remarks with and without read-only graph tools. It requires a model key from any supported provider and defaults to three runs per configuration. Its results are reported separately from the deterministic pilot table above.
 
 ## Developer reference
 
@@ -473,8 +482,9 @@ The default local app binds to loopback. When hosting the demo, set `DEFERGRAPH_
 | `DEFERGRAPH_PUBLIC=1` | App public mode. Rejects committed writes, disables typed model calls and hides the local MCP client feed. Recovery rehearsals still work. |
 | `DEFERGRAPH_APP_URL` | HTTP target for the stdio bridge. Defaults to the local app URL derived from `PORT`. |
 | `DEFERGRAPH_ROOT` | Override project-relative asset lookup for the standalone MCP server. |
-| `ANTHROPIC_API_KEY` | Optional local free-form assistant, CLI agent and paid benchmark calls. Export it for a regular shell launch, or use the Compose environment file. Keep actual keys out of the repo. |
-| `BENCH_MODEL` | Override the model used by `bench:llm`. It defaults to `claude-opus-5-5`. |
+| `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `LLM_API_KEY` | Optional local free-form assistant, CLI agent and paid benchmark calls. One is enough; `LLM_PROVIDER` and `LLM_BASE_URL` select other OpenAI-compatible servers. Export it for a regular shell launch, or use the Compose environment file. Keep actual keys out of the repo. |
+| `LLM_MODEL` | Model id for the assistant, CLI agent and `bench:llm`. Defaults to `claude-opus-5-5` on Anthropic and `openrouter/auto` on OpenRouter. |
+| `BENCH_MODEL` | Override the model for `bench:llm` only. |
 | `FFMPEG` | Optional ffmpeg executable override when regenerating synthetic demo assets. |
 
 ### HTTP and app routes
@@ -565,7 +575,7 @@ On December 10, 2026, `npm run check` passed **181 tests across 18 files** on Wi
 | Search shows word matches only | Confirm the embedding model is available in `build/models/` and the store was built with embeddings. Text retrieval remains usable offline. |
 | Health shows `live: "writer"` | The optional Relate CLI follower is unavailable. Check `RELATE_BIN`, the working store format, and the follower port. |
 | DG101's replay results differ after rebuilding a graph | Use `npm run judge:check` against the shipped release and manifest. Interactive stores may use a different data layer or include local decisions. |
-| Free-form Ask is unavailable | Use the keyless suggested questions, or start the local app with an Anthropic API key. Public mode disables free-form calls. |
+| Free-form Ask is unavailable | Use the keyless suggested questions, or start the local app with a model key. Public mode disables free-form calls. |
 
 ### Data and evidence maintenance commands
 
@@ -599,8 +609,8 @@ Project code is MIT licensed. The bundled evidence is synthetic and generated by
 
 | Tool | Contribution |
 |---|---|
-| OpenAI Codex | Assisted with implementation, tests, documentation and replay verification. It authored the 12 synthetic pilot keys, labelled MMEL mentions from source pages with linker predictions hidden, and encoded the NASA reporter outcomes before running either method. Independent human review is pending. [Pilot](bench/README.md) · [Link labels](data/gold/README.md) · [ASRS holdout](bench/holdout-asrs/README.md) |
-| Anthropic Claude Opus 5.5 | Optional free-form assistant and CLI agent. The app supplies graph tools and requires a successful tool call for a free-form answer. The optional LLM benchmark compares Claude with and without graph tools. The published pilot compares two deterministic methods. [Agents and MCP](#agents-and-mcp) |
+| OpenAI Codex | Development, tests and documentation. Also wrote the 12 pilot keys, the MMEL link labels and the ASRS encodings, all before running either method. Independent human review is pending. [Pilot](bench/README.md) · [Link labels](data/gold/README.md) · [ASRS holdout](bench/holdout-asrs/README.md) |
+| Anthropic Claude | Development assistance. At runtime, the optional assistant, CLI agent and LLM benchmark use whichever provider and model you configure (default Claude Opus 5.5). Verdicts never depend on it. [Agents and MCP](#agents-and-mcp) |
 | Hugging Face Transformers and MiniLM | Compute local text embeddings for semantic retrieval. Dispatch verdicts come from graph rules. [Embedding code](src/embeddings.ts) |
 | Windows System.Speech | Voices the fictional crew and maintenance recordings from scripted text. The media generator draws synthetic images and video frames with Canvas and encodes the video with ffmpeg. [Media generator](tools/make-assets.ts) |
 

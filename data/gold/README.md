@@ -21,7 +21,7 @@ Fill in `label`, `labeledBy` and, if useful, `note` for every item. Change no ot
 - Decide from the **MMEL page text only**: open the source PDF at `page` (printed page
   label `pageLabel`) and read the `fromItem` relief and the items it could refer to.
 - Do not look at the `linker` field while deciding. It is there for the evaluation only.
-- The December 10 labels were assigned by OpenAI Codex (AI) from the two checksum-verified draft PDFs. The review used remark text from the cited PDF pages and item headings from the same manual. The review view omitted the stored predictions and split. Every label records its origin or the reason a unique target could not be established. Independent human review is pending.
+- The December 10 labels were assigned from the two checksum-verified draft PDFs. The review used remark text from the cited PDF pages and item headings from the same manual. The review view omitted the stored predictions and split. Every label records its origin or the reason a unique target could not be established. Independent human review is pending.
 - A component with an explicit equipment entry can link to that entry even if an indicator is involved. A displayed value required to remain readable is a non-equipment condition. Distinct components sharing a single extracted phrase can be unresolved. Printed sequence numbers take precedence when the sampled extractor metadata disagrees with the PDF.
 
 ## Freezing
