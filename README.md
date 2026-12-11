@@ -198,7 +198,7 @@ Versions used by a fresh install are locked in [package-lock.json](package-lock.
 
 ### Optional Aura reference and offline sandbox
 
-Judges can use the shipped release without an account. For a shared reference, use a dedicated Neo4j database and the Relate 1.4.0 CLI. Supply its Query API URI, username and password using the names in [.env.example](.env.example).
+Judges can use the shipped release without an account. For a shared reference, use a dedicated Neo4j database and the Relate 1.4.0 CLI. Supply its Query API URI, username and password using the names in [.env.example](.env.example). On Aura, also set `NEO4J_DATABASE` to the instance ID, because Aura names the database after it and not `neo4j`.
 
 ```sh
 npm run mmel
