@@ -95,7 +95,7 @@ export function mountAssistant(panel, trigger, { requestAnswer, scopeFor }) {
     try {
       if (!scope) throw new Error("The schedule is loading. Try again in a moment.");
       const result = await requestAnswer({ scope, request });
-      answer.innerHTML = `<div class="assistant-copy">${esc(result.answer)}</div>${sourcesHtml(result, entry, scope)}`;
+      answer.innerHTML = `<div class="assistant-copy">${formatAnswer(result.answer)}</div>${sourcesHtml(result, entry, scope)}`;
       history.push({ question, answer: result.answer.slice(0, 3000) });
       if (history.length > 4) history.shift();
     } catch (error) {
@@ -148,4 +148,9 @@ export function mountAssistant(panel, trigger, { requestAnswer, scopeFor }) {
       renderSuggestions();
     },
   };
+}
+
+/** Escaped text with **bold** turned into <strong>. Models often ignore "plain text" and use it. */
+function formatAnswer(text) {
+  return esc(text).replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>");
 }
