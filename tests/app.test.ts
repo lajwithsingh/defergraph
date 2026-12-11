@@ -165,12 +165,12 @@ describe("dispatch app", () => {
   });
 
   it("reports health: data loaded, what is optional, nothing secret", async () => {
-    const h = (await get("/api/health")) as { ok: boolean; counts: Record<string, number>; sources: { id: string }[]; claudeAgent: string };
+    const h = (await get("/api/health")) as { ok: boolean; counts: Record<string, number>; sources: { id: string }[]; assistant: string };
     expect(h.ok).toBe(true);
     expect(h.counts.Flight).toBeGreaterThan(0);
     expect(h.counts.Airport).toBeGreaterThan(0);
     expect(h.sources.map((s) => s.id)).toContain("OURAIRPORTS");
-    expect(JSON.stringify(h)).not.toMatch(/sk-ant-/);
+    expect(JSON.stringify(h)).not.toMatch(/sk-(ant|or)-/);
   });
 
   it("explains why DG101 needs ETOPS from real airport data", async () => {

@@ -19,6 +19,7 @@ import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { callTool, defaultContext, READ_ONLY_MESSAGE, ReadOnlyError, type ToolContext } from "../agent/tools.js";
 import { AskScope, askDispatch } from "../agent/dispatch.js";
+import { describeLlm, llmConfigured } from "../llm/index.js";
 import { findAsset, resolveAssetFile } from "../asset-file.js";
 import { z } from "zod";
 import { rowText as str, openStore, type Connection } from "../db.js";
@@ -105,7 +106,7 @@ function health(conn: Connection, store: string, followerUp: boolean, followerPo
     store,
     liveFollower: followerUp ? { up: true, port: followerPort } : { up: false, note: "relate CLI not found or not started; the board reads the writer directly" },
     meaningSearch: modelAvailable() ? "on (local embedding model)" : "off (keyword search only; run npm run build:graph once online to fetch the model)",
-    claudeAgent: process.env.ANTHROPIC_API_KEY ? "key set" : "no ANTHROPIC_API_KEY (optional; everything else works without it)",
+    assistant: llmConfigured() ? `model key set: ${describeLlm()}` : "no model key (optional; everything else works without it)",
     counts,
     sources,
   };
@@ -430,7 +431,7 @@ export async function startApp(
   const store = options.store ?? STORE;
   const followerPort = options.followerPort ?? FOLLOWER_PORT;
   const isPublic = options.public ?? process.env.DEFERGRAPH_PUBLIC === "1";
-  const assistantEnabled = !isPublic && Boolean(process.env.ANTHROPIC_API_KEY);
+  const assistantEnabled = !isPublic && llmConfigured();
   let assistantBusy = false;
   let conn: Connection;
   try {
@@ -492,7 +493,7 @@ export async function startApp(
           scope: { kind: "flight", flightId: decodeURIComponent(path.slice("/api/assistant/".length)) }, request: body,
         });
         if (input.kind === "question" && !assistantEnabled) {
-          return send(res, 403, { error: "Free-form questions require a local app with ANTHROPIC_API_KEY configured." });
+          return send(res, 403, { error: "Free-form questions require a local app with a model key configured (ANTHROPIC_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY or LLM_API_KEY)." });
         }
         if (input.kind === "blocked_flights" || input.kind === "fleet_impact") {
           if (!((input.kind === "blocked_flights" && scope.kind === "flights") || (input.kind === "fleet_impact" && scope.kind === "fleet"))) {

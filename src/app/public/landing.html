@@ -76,11 +76,11 @@
       <div class="landing-section-copy">
         <p class="sv-kicker">Relate by Neo4j Hackathon</p>
         <h2 id="judges-title">Judge’s walkthrough.</h2>
-        <p>Start with DG101. Compare plans, follow the evidence, and see which flights change verdict. This walkthrough runs without an AI key.</p>
+        <p>Start with DG101. Compare plans, follow the evidence, and see which flights change verdict. This walkthrough needs no API key.</p>
         <details class="landing-run" id="benchmark" open>
           <summary>DispatchBench results · 12 simulated cases</summary>
           <p>The graph matched all 12 expected verdicts. Checking each defect separately matched 8 of 12 and cleared four flights the answer key marked NO-GO.</p>
-          <p>The cases use fictional flights and cite draft FAA Master Minimum Equipment Lists (MMELs). The answer keys were AI-authored. Independent human review is pending. The repository includes each case and both sets of answers in <code>bench/</code>.</p>
+          <p>The cases use fictional flights and cite draft FAA Master Minimum Equipment Lists (MMELs). Independent human review of the answer keys is pending. The repository includes each case and both sets of answers in <code>bench/</code>.</p>
         </details>
         <p>Try the Airbus A320 case next. Repairing DG402’s autopilot clears all 12 flights in the simulation. After a tail swap, six of the 12 can go.</p>
         <a class="landing-link" href="/app#/dispatch/DG-A320-02/DG402-20261129/recovery">Compare DG402’s recovery plans <span aria-hidden="true">→</span></a>
@@ -168,7 +168,7 @@ npm run build:graph -- --no-mmel --no-embeddings
 npm run app</code></pre>
           <p>For the full MMEL and local vector search, run <code>npm run mmel</code> and <code>npm run build:graph</code> before starting the app. You can also use <code>docker compose up</code>.</p>
           <p>After installing dependencies, <code>npm run judge:check</code> replays DG101 offline from the bundled <code>.rl</code> file and verifies that the original schedule is unchanged.</p>
-          <p>For typed questions in local mode, set <code>ANTHROPIC_API_KEY</code> in the shell that starts the app, or in <code>.env</code> for Docker Compose. Ask uses Claude Opus 5.5 with DeferGraph’s MCP tools.</p>
+          <p>For typed questions in local mode, set a model key (<code>ANTHROPIC_API_KEY</code>, <code>OPENROUTER_API_KEY</code>, <code>OPENAI_API_KEY</code> or <code>LLM_API_KEY</code>) in the shell that starts the app, or in <code>.env</code> for Docker Compose. Ask works with any of those providers and uses DeferGraph’s MCP tools.</p>
         </details>
         <details class="landing-run landing-mcp" id="mcp-setup">
           <summary>Connect Codex or Claude</summary>

@@ -2,7 +2,8 @@
  * DispatchBench runner.
  *
  *   npm run bench            per-item and engine (no API key needed)
- *   npm run bench:llm        llm and llm+graph, 3 runs each (needs ANTHROPIC_API_KEY, env or .env)
+ *   npm run bench:llm        llm and llm+graph, 3 runs each (needs a model key: ANTHROPIC_API_KEY,
+ *                            OPENROUTER_API_KEY, OPENAI_API_KEY or LLM_API_KEY, env or .env)
  *   npm run bench:freeze     write bench/FROZEN.sha256 over every scenario file
  *
  * Options: --unfrozen (run without a matching freeze; every output is stamped UNFROZEN),
@@ -16,7 +17,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import Anthropic from "@anthropic-ai/sdk";
+import { createLlm, LlmError } from "../llm/index.js";
 import type { Connection } from "../db.js";
 import { ROOT } from "../paths.js";
 import {
@@ -158,8 +159,7 @@ async function main() {
 
   if (command === "llm") {
     // The key lives in .env (never committed); an environment variable wins over it.
-    if (existsSync(join(ROOT, ".env"))) process.loadEnvFile(join(ROOT, ".env"));
-    if (!process.env.ANTHROPIC_API_KEY) throw new Error("bench:llm needs ANTHROPIC_API_KEY, in your environment or in .env (never commit .env).");
+    createLlm({ model: BENCH_MODEL });
   }
   const scenarios = loadScenarios(dir);
   if (!scenarios.length) throw new Error(`No scenarios in ${dir}. Write bench/scenarios/BN-001.json ... first (see bench/README.md).`);
@@ -177,21 +177,19 @@ async function main() {
       save(method, [{ method, run: 1, date, frozen, results }]);
     }
   } else if (command === "llm") {
-    const client = new Anthropic();
+    const llm = createLlm({ model: BENCH_MODEL });
+    console.log(`Model: ${llm.provider} ${llm.model}`);
     const runs = Math.max(1, Number(values.runs) || 3);
     for (const method of LLM_METHODS) {
       const all: MethodRun[] = [];
       for (let run = 1; run <= runs; run++) {
         const results: ScenarioResult[] = [];
         for (const s of scenarios) {
-          const r = await runLlm(client, conn, s, method === "llm+graph");
+          const r = await runLlm(llm, conn, s, method === "llm+graph");
           results.push(r);
           console.log(`  ${method} run ${run} ${s.id}: ${r.answer} (key ${r.expected})${r.answer === "ERROR" ? ` ${r.reason}` : ""}`);
-          if (r.answer === "ERROR" && /authentication|401/i.test(r.reason)) {
-            throw new Error("The Claude API refused ANTHROPIC_API_KEY. Check the key in your environment or .env.");
-          }
         }
-        all.push({ method, run, date, frozen, model: BENCH_MODEL, results });
+        all.push({ method, run, date, frozen, model: llm.model, results });
       }
       save(method, all);
     }
