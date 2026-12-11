@@ -4,6 +4,8 @@ DeferGraph is an offline dispatch simulator for aircraft with deferred defects. 
 
 > **For simulation and research only.** The fleet, schedules, and maintenance records are fictional. The rule sources are draft Master Minimum Equipment Lists (MMELs). Real dispatch requires the operator's approved MEL, current operating conditions, and authorized personnel.
 
+**Live demo:** [defergraph-demo.fly.dev](https://defergraph-demo.fly.dev/) is a read-only hosted copy. Typed Ask is off there, because a judge supplies their own model key by running the app locally. The suggested questions and everything else work.
+
 [Judge walkthrough](#judge-walkthrough) · [What the graph does](#product-features-and-relate-mapping) · [Architecture](#architecture) · [Agents and MCP](#agents-and-mcp) · [Benchmark and evidence](#benchmark-and-evidence) · [Developer reference](#developer-reference)
 
 ## What the graph is for
