@@ -6,6 +6,17 @@ DeferGraph is an offline dispatch simulator for aircraft with deferred defects. 
 
 [Judge walkthrough](#judge-walkthrough) · [What the graph does](#product-features-and-relate-mapping) · [Architecture](#architecture) · [Agents and MCP](#agents-and-mcp) · [Benchmark and evidence](#benchmark-and-evidence) · [Developer reference](#developer-reference)
 
+## What the graph is for
+
+A flight's verdict depends on connections, not on single records. DeferGraph stores them in Relate and walks them with Cypher:
+
+- **Fault to rule to route.** A deferral marks a system inoperative. The cascade follows dependencies (`DEF-0001 → APU → APU generator → MEL 24-02 → PROHIBITS → ETOPS`) and compares the lost capabilities with what the flight's route requires.
+- **Aircraft to flights.** `FLOWN_BY` links carry an aircraft's open write-ups to every flight it flies, so a tail swap can move a fault into another rotation.
+- **What-ifs.** Repairs and swaps are staged in a Relate transaction, every affected flight is rechecked, and the transaction rolls back.
+- **Evidence and decisions.** Photos, audio, work orders and MMEL pages link to the records they support. A `Decision` cites them with `CITES`.
+
+A per-item lookup clears four of the 12 benchmark flights that the answer key marks NO-GO. The graph engine matches all 12. [Why a graph](#why-a-graph) · [Relate features used](#product-features-and-relate-mapping) · [Store modes and why](#relate-store-modes)
+
 ## Judge walkthrough
 
 ### Replay the submitted case in two commands
@@ -90,7 +101,7 @@ The schedule introduces another dependency. A tail brings its equipment state an
 | **Dispatch → Recovery → Swap trace** | Trace connected rotations and inherited write-ups. Search the trace, preview an evidence file, and jump to a newly blocked flight. | Follows staged `FLOWN_BY`, `WRITTEN_UP_ON`, and shared airport links. Intersects connected records and text/vector hits. Search does not determine which flights are blocked. [Rotation trace UI](src/app/public/rotation-trace.js) |
 | **Dispatch → Decisions** | Read decision history and reopen cited rules and documents. In local mode, record a decision with a verdict, summary, and cited records. | Commits a `Decision` with `DECIDES` and `CITES` relationships. The live feed picks up the committed record. [Tool implementation](src/agent/tools.ts) |
 | **Global Search** | Find write-ups, evidence files, relief rows, and page snapshots. Open a match and see whether it matched by words, meaning, or both. | Queries Relate full-text and vector indexes. Merges rankings locally and keeps lexical search available without the embedding model. |
-| **Ask DeferGraph** | Ask suggested questions about the current flight, Flights filters, or selected fleet scope. Follow links back to relevant flights or recovery plans. Free-form Claude questions are optional in local mode. | Uses the dispatch engine for suggested answers and scoped graph tools for Claude answers. Only graph-backed answers are returned by the free-form workflow. |
+| **Ask DeferGraph** | Ask suggested questions about the current flight, Flights filters, or selected fleet scope. Follow links back to relevant flights or recovery plans. Typed questions are optional in local mode and need a model key. | Uses the dispatch engine for suggested answers and scoped graph tools for model answers. Only graph-backed answers are returned by the free-form workflow. |
 | **Live board and MCP activity** | See new decisions, open-deferral and write-up counts, and recent local MCP client activity. | Queries a Relate read-only live follower when available. The app sends changed snapshots to the browser using server-sent events. |
 | **CLI, agents and portable replay** | Script dispatch checks, inspect evidence, query a frozen release, run the judge replay, or use 17 MCP tools. | Uses the embedded Node binding, reusable Cypher queries, `:memory:` fixtures, a directory store or an inspectable `.rl` bundle depending on the caller. |
 
