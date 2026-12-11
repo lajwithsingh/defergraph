@@ -41,7 +41,7 @@ export function mountAssistant(panel, trigger, { requestAnswer, scopeFor }) {
         <textarea id="ask-question" class="dispatch-select" name="question" rows="2" maxlength="1000" required></textarea>
         <button class="btn" type="submit">Ask</button>
       </form>
-      <p class="sv-muted assistant-setup">Typed questions need a model key on the local server.</p>
+      <p class="sv-muted assistant-setup">Typed questions: local mode, with a model key.</p>
     </footer>`;
   const picker = panel.querySelector("#ask-scope");
   const form = panel.querySelector(".assistant-form");

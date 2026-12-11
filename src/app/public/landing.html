@@ -35,7 +35,7 @@
         <div class="landing-intro">
           <p class="sv-kicker landing-eyebrow"><i aria-hidden="true"></i>Aircraft dispatch · Relate by Neo4j</p>
           <h1 id="landing-title">Can this <span>flight go?</span></h1>
-          <p>For dispatchers and maintenance controllers. Trace a simulated flight verdict to the faults and rules behind it. Try a repair or swap aircraft to see which other flights can go.</p>
+          <p>Checking deferred defects one by one misses how they interact, and a tail swap can move a fault into another flight. DeferGraph checks them together, shows the path to each verdict, and lets a dispatcher rehearse a repair or swap first.</p>
           <div class="landing-actions">
             <a class="btn landing-button" href="/app#/fleet">Open fleet board <span aria-hidden="true">→</span></a>
             <a class="btn secondary landing-button" href="#judges">Judge’s walkthrough</a>
@@ -168,7 +168,7 @@ npm run build:graph -- --no-mmel --no-embeddings
 npm run app</code></pre>
           <p>For the full MMEL and local vector search, run <code>npm run mmel</code> and <code>npm run build:graph</code> before starting the app. You can also use <code>docker compose up</code>.</p>
           <p>After installing dependencies, <code>npm run judge:check</code> replays DG101 offline from the bundled <code>.rl</code> file and verifies that the original schedule is unchanged.</p>
-          <p>For typed questions in local mode, set a model key (<code>ANTHROPIC_API_KEY</code>, <code>OPENROUTER_API_KEY</code>, <code>OPENAI_API_KEY</code> or <code>LLM_API_KEY</code>) in the shell that starts the app, or in <code>.env</code> for Docker Compose. Ask works with any of those providers and uses DeferGraph’s MCP tools.</p>
+          <p>Typed questions are local-only and optional. Set <code>OPENROUTER_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code> or <code>LLM_API_KEY</code> in <code>.env</code>.</p>
         </details>
         <details class="landing-run landing-mcp" id="mcp-setup">
           <summary>Connect Codex or Claude</summary>
