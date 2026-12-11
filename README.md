@@ -321,6 +321,8 @@ The handoff models an exchange between dispatch and maintenance control in an ex
 
 The typed assistant and CLI agent send conversation and selected tool results to the configured provider. Setting a key is an opt-in for these modes. Set `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, or `LLM_API_KEY` with `LLM_BASE_URL` and `LLM_MODEL` for any OpenAI-compatible server; see [`.env.example`](.env.example). The CLI uses the full MCP tool set and saves transcripts in `build/agent-transcripts/`. Both the CLI and external MCP clients can record a decision when asked and connected to a local writable app or store.
 
+**Model key for judges (optional).** Verdicts, the judge replay, suggested questions and the hosted demo need no key. Typed questions, `npm run agent` and `npm run bench:llm` call a model with your own key. Copy `.env.example` to `.env`, or export the variable in your shell, and set one key. For OpenRouter: `OPENROUTER_API_KEY=...` and optionally `LLM_MODEL=anthropic/claude-sonnet-4.5`. Without `LLM_MODEL` the defaults are Claude Opus 5.5 on Anthropic and `openrouter/auto` on OpenRouter. The benchmark comparison below used `anthropic/claude-sonnet-4.5` through OpenRouter. The hosted demo has typed questions turned off, so there is nowhere to enter a key there.
+
 [Tool definitions](src/agent/tools.ts) · [Scoped assistant](src/agent/dispatch.ts) · [CLI agent and transcripts](src/agent/run.ts) · [Agent system prompt](src/agent/prompt.ts)
 
 ### Connect Codex or Claude
