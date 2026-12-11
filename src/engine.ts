@@ -1113,18 +1113,18 @@ export interface ProposedChanges {
 
 /** Request fields shared by the web and MCP rehearsal entry points. */
 export interface RehearsalRequest {
-  defer?: { melItem: string; unit?: string; techLogId?: string }[];
+  defer?: { melItem: string; unit?: string; techLogId?: string; discoveredOn?: string }[];
   repair?: string[];
   rectify?: string[];
 }
 
 export function rehearsalChanges(request: RehearsalRequest, asOf: string): ProposedChanges {
   return {
-    defer: (request.defer ?? []).map(({ melItem, unit, techLogId }) => ({
+    defer: (request.defer ?? []).map(({ melItem, unit, techLogId, discoveredOn }) => ({
       melAta: melItem,
       ...(unit ? { unit } : {}),
       ...(techLogId ? { techLogId } : {}),
-      discoveredOn: asOf,
+      discoveredOn: discoveredOn ?? asOf,
     })),
     close: request.repair ?? [],
     rectify: request.rectify ?? [],

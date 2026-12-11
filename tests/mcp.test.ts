@@ -103,6 +103,21 @@ describe("MCP server", () => {
     expect(codes).not.toContain("OPEN_WRITE_UP");
   });
 
+  it("rehearse_changes counts a deferral's repair interval from discoveredOn", async () => {
+    const run = async (extra: Record<string, unknown>) => {
+      const { json } = await call("rehearse_changes", {
+        aircraftId: "DG-B738-01",
+        repair: ["DEF-0001"],
+        defer: [{ melItem: "24-01-02", unit: "IDG-1", techLogId: "TL-0003", ...extra }],
+        capabilities: ["RVSM"],
+        asOf: "2026-11-29",
+      });
+      return ((json.after as { findings: { code: string }[] }).findings ?? []).map((f) => f.code);
+    };
+    expect(await run({ discoveredOn: "2026-11-01" })).toContain("DEFERRAL_EXPIRED");
+    expect(await run({})).not.toContain("DEFERRAL_EXPIRED");
+  });
+
   it("rehearse_changes combines a repair with a deferral: APU back, IDG-1 deferred, GO for a non-ETOPS flight", async () => {
     const { json } = await call("rehearse_changes", {
       aircraftId: "DG-B738-01",

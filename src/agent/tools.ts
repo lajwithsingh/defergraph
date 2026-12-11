@@ -336,6 +336,7 @@ export const TOOLS = [
               .optional()
               .describe("Any unit code mel_item or find_mel_items listed (IDG-1, 24-03-02#1) or just a unit number; omit for unit 1"),
             techLogId: z.string().optional().describe("Write-up this deferral would resolve, for example TL-0003"),
+            discoveredOn: IsoDate.optional().describe("Date the defect was deferred, when it was before the check date. The repair interval runs from this date. Omit for a deferral made on the check date."),
           }),
         )
         .max(6)
