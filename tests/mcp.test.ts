@@ -194,7 +194,8 @@ describe("MCP server", () => {
     expect(atas).not.toContain("24-03-01");
   });
 
-  it.skipIf(!existsSync(join(ROOT, "sources", "pages", "b737ng", "p300.webp")))("MMEL page snapshots carry a caption", async () => {
+  // The caption comes from the extracted MMEL in the graph, so both manuals must be loaded, not just the page image.
+  it.skipIf(!HAS_MMEL || !existsSync(join(ROOT, "sources", "pages", "b737ng", "p300.webp")))("MMEL page snapshots carry a caption", async () => {
     const { json } = await call("open_asset", { assetId: "PAGE/B737NG/300" });
     expect(String(json.caption)).toContain("49-01");
   });
