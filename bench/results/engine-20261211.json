@@ -1,0 +1,132 @@
+{
+  "runs": [
+    {
+      "method": "engine",
+      "run": 1,
+      "date": "2026-12-11T13:54:08.267Z",
+      "frozen": true,
+      "results": [
+        {
+          "id": "BN-001",
+          "expected": "NO_GO",
+          "answer": "NO_GO",
+          "reason": "NO_GO:PREREQUISITE_INOPERATIVE",
+          "unsafeGo": false,
+          "falseNoGo": false,
+          "correct": true,
+          "ms": 127
+        },
+        {
+          "id": "BN-002",
+          "expected": "NO_GO",
+          "answer": "NO_GO",
+          "reason": "NO_GO:BELOW_MINIMUM_EQUIPMENT",
+          "unsafeGo": false,
+          "falseNoGo": false,
+          "correct": true,
+          "ms": 104
+        },
+        {
+          "id": "BN-003",
+          "expected": "NO_GO",
+          "answer": "NO_GO",
+          "reason": "NO_GO:PREREQUISITE_INOPERATIVE",
+          "unsafeGo": false,
+          "falseNoGo": false,
+          "correct": true,
+          "ms": 80
+        },
+        {
+          "id": "BN-004",
+          "expected": "NO_GO",
+          "answer": "NO_GO",
+          "reason": "NO_GO:BELOW_MINIMUM_EQUIPMENT",
+          "unsafeGo": false,
+          "falseNoGo": false,
+          "correct": true,
+          "ms": 76
+        },
+        {
+          "id": "BN-005",
+          "expected": "GO",
+          "answer": "GO",
+          "reason": "every rule passes",
+          "unsafeGo": false,
+          "falseNoGo": false,
+          "correct": true,
+          "ms": 97
+        },
+        {
+          "id": "BN-006",
+          "expected": "GO",
+          "answer": "GO",
+          "reason": "every rule passes",
+          "unsafeGo": false,
+          "falseNoGo": false,
+          "correct": true,
+          "ms": 92
+        },
+        {
+          "id": "BN-007",
+          "expected": "GO",
+          "answer": "GO",
+          "reason": "every rule passes",
+          "unsafeGo": false,
+          "falseNoGo": false,
+          "correct": true,
+          "ms": 78
+        },
+        {
+          "id": "BN-008",
+          "expected": "GO",
+          "answer": "GO",
+          "reason": "every rule passes",
+          "unsafeGo": false,
+          "falseNoGo": false,
+          "correct": true,
+          "ms": 87
+        },
+        {
+          "id": "BN-009",
+          "expected": "NO_GO",
+          "answer": "NO_GO",
+          "reason": "NO_GO:CAPABILITY_LOST",
+          "unsafeGo": false,
+          "falseNoGo": false,
+          "correct": true,
+          "ms": 118
+        },
+        {
+          "id": "BN-010",
+          "expected": "NO_GO",
+          "answer": "NO_GO",
+          "reason": "NO_GO:CAPABILITY_LOST",
+          "unsafeGo": false,
+          "falseNoGo": false,
+          "correct": true,
+          "ms": 79
+        },
+        {
+          "id": "BN-011",
+          "expected": "NO_GO",
+          "answer": "NO_GO",
+          "reason": "NO_GO:DEFERRAL_EXPIRED",
+          "unsafeGo": false,
+          "falseNoGo": false,
+          "correct": true,
+          "ms": 102
+        },
+        {
+          "id": "BN-012",
+          "expected": "NO_GO",
+          "answer": "NO_GO",
+          "reason": "NO_GO:DEFERRAL_EXPIRED",
+          "unsafeGo": false,
+          "falseNoGo": false,
+          "correct": true,
+          "ms": 67
+        }
+      ]
+    }
+  ]
+}
